@@ -7,6 +7,9 @@ import 'package:share_plus/share_plus.dart';
 import 'package:tuh_mews/models/patient_report_model.dart';
 import 'package:tuh_mews/services/report/report_repo.dart';
 import 'package:tuh_mews/services/report/report_services.dart';
+import 'package:flutter_file_dialog/flutter_file_dialog.dart';
+import 'package:flutter/foundation.dart';
+import 'dart:typed_data';
 
 class ExportServices {
   Future<Map<int, String>> exportClientSide(List<String> patientIds, {bool Function()? onCheckCancel}) async {
@@ -38,9 +41,16 @@ class ExportServices {
         return {499: 'Canceled'};
       }
 
-      final file = await exportReportsWithClientSide(reports);
+      try {
+        final file = await exportReportsWithClientSide(reports);
+        return {200: file.path};
+      } catch (e) {
+        if (e.toString().contains('USER_CANCELED')) {
+          return {499: 'User canceled the save dialog'};
+        }
 
-      return {200: file.path};
+        return {500: 'Internal Server Error: $e'};
+      }
     } catch (e) {
       return {500: 'Internal Server Error: $e'};
     }
@@ -71,11 +81,23 @@ class ExportServices {
       throw Exception('Failed to generate Excel file');
     }
 
-    final directory = await getTemporaryDirectory();
-
     final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
 
-    final file = File('${directory.path}/patient_report_$timestamp.xlsx');
+    final fileName = 'patient_report_$timestamp.xlsx';
+
+    if (Platform.isAndroid) {
+      final savedPath = await FlutterFileDialog.saveFile(params: SaveFileDialogParams(data: Uint8List.fromList(bytes), fileName: fileName));
+
+      if (savedPath == null) {
+        throw Exception('USER_CANCELED');
+      }
+
+      return File(savedPath);
+    }
+
+    final directory = await getTemporaryDirectory();
+
+    final file = File('${directory.path}/$fileName');
 
     await file.writeAsBytes(bytes, flush: true);
 

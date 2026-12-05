@@ -7,12 +7,10 @@ import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:tuh_mews/func/filter_patient.dart';
 import 'package:tuh_mews/models/patient.dart';
 import 'package:tuh_mews/models/patient_filter_state.dart';
 import 'package:tuh_mews/services/export_services.dart';
-import 'package:tuh_mews/services/validate_service.dart';
 import 'package:tuh_mews/utils/flushbar.dart';
 import 'package:tuh_mews/utils/patient_card_export.dart';
 import 'package:tuh_mews/utils/warning_dialog.dart';
@@ -331,8 +329,6 @@ class _ExportPageState extends ConsumerState<ExportPage> {
   }
 
   Future<void> _exportAll(BuildContext buttonContext) async {
-    final box = buttonContext.findRenderObject() as RenderBox?;
-
     setState(() {
       isDownloadCanceled = false;
       enableButton = false;
@@ -347,19 +343,14 @@ class _ExportPageState extends ConsumerState<ExportPage> {
 
       final result = await exportService.exportClientSide(patientIds, onCheckCancel: () => isDownloadCanceled);
 
-      if (isDownloadCanceled || !mounted) return;
-
-      EasyLoading.removeAllCallbacks();
-      EasyLoading.dismiss();
+      if (!mounted || isDownloadCanceled) return;
 
       if (result.containsKey(200)) {
-        final file = XFile(result[200]!);
-
-        debugPrint("Opening Share Sheet...");
-
-        await SharePlus.instance.share(ShareParams(files: [file], sharePositionOrigin: box != null ? (box.localToGlobal(Offset.zero) & box.size) : null));
+        EasyLoading.showSuccess('Report saved successfully');
+      } else if (result.containsKey(499)) {
+        EasyLoading.dismiss();
       } else {
-        ValidateService(status: result, context: context).validate();
+        EasyLoading.showError(result.values.first ?? '');
       }
     } catch (e, stackTrace) {
       debugPrint('Export error: $e');

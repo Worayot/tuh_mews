@@ -9,7 +9,6 @@ import 'package:tuh_mews/services/report/report_repo.dart';
 import 'package:tuh_mews/services/report/report_services.dart';
 import 'package:flutter_file_dialog/flutter_file_dialog.dart';
 import 'package:flutter/foundation.dart';
-import 'dart:typed_data';
 
 class ExportServices {
   Future<Map<int, String?>> exportClientSide(List<String> patientIds, {bool Function()? onCheckCancel}) async {

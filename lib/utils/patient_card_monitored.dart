@@ -6,6 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
 import 'package:tuh_mews/models/monitored_patient/card_model.dart';
 import 'package:tuh_mews/models/nursing_component.dart';
+import 'package:tuh_mews/services/timer_service.dart';
 import 'package:tuh_mews/utils/action_button.dart';
 import 'package:tuh_mews/utils/circle_with_num.dart';
 import 'package:tuh_mews/utils/assess_table_row.dart';
@@ -25,8 +26,6 @@ class MonitoredPatientCard extends StatefulWidget {
 
 class _MonitoredPatientCardState extends State<MonitoredPatientCard> {
   String _latestTimeText = "";
-  String _countdownText = "";
-  Timer? _timer;
 
   // Data Containers
   List<Map<String, dynamic>> _allProcessedRows = [];
@@ -38,46 +37,73 @@ class _MonitoredPatientCardState extends State<MonitoredPatientCard> {
   @override
   void initState() {
     super.initState();
+
     _processInspectionData();
-    _startNearestTimeCountdown();
+
+    timerService.currentTime.addListener(_onTimerTick);
+  }
+
+  void _onTimerTick() {
+    if (_nearestFutureTime == null) return;
+
+    final now = timerService.currentTime.value;
+
+    if (!_nearestFutureTime!.isAfter(now)) {
+      setState(() {
+        _processInspectionData();
+      });
+    }
+  }
+
+  String _getCountdownText(DateTime now) {
+    if (_nearestFutureTime == null) return '';
+
+    final difference = _nearestFutureTime!.toUtc().difference(now);
+
+    if (difference.isNegative || difference.inSeconds == 0) {
+      return '';
+    }
+
+    final days = difference.inDays;
+    final hours = difference.inHours % 24;
+    final minutes = difference.inMinutes % 60;
+    final seconds = difference.inSeconds % 60;
+
+    return ' (${days > 0 ? '$days days ' : ''}'
+        '${hours.toString().padLeft(2, '0')}:'
+        '${minutes.toString().padLeft(2, '0')}:'
+        '${seconds.toString().padLeft(2, '0')})';
   }
 
   @override
   void didUpdateWidget(covariant MonitoredPatientCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Refresh data if the patient model changes
+
     if (oldWidget.patient != widget.patient) {
       _processInspectionData();
-      _startNearestTimeCountdown();
     }
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    timerService.currentTime.removeListener(_onTimerTick);
     super.dispose();
   }
 
   void _processInspectionData() {
-    // 1. Get notes from the Model
-    List<InspectionNoteModel> notes = widget.patient.inspectionNotes;
-
-    // 2. Sort using Model DateTime (Ascending or Descending as needed)
+    final notes = [...widget.patient.inspectionNotes];
     notes.sort((a, b) => b.time.compareTo(a.time));
 
-    // 3. Process into UI-ready data
     final bangkokTimezone = tz.getLocation('Asia/Bangkok');
 
     _allProcessedRows =
         notes.map((noteModel) {
-          // Convert Model DateTime (UTC/Local) to Specific Timezone
           DateTime dateTimeUtc = noteModel.time.toUtc();
           var localDateTime = tz.TZDateTime.from(dateTimeUtc, bangkokTimezone);
 
           String formattedTime = DateFormat('HH.mm').format(localDateTime);
           String timeFull = DateFormat('yyyy-MM-dd HH:mm:ss').format(localDateTime);
 
-          // Create key for grouping (Year-Month-Day)
           String dateKey = DateFormat('yyyy-MM-dd').format(localDateTime);
 
           return {
@@ -94,7 +120,6 @@ class _MonitoredPatientCardState extends State<MonitoredPatientCard> {
           };
         }).toList();
 
-    // 4. Group by Date
     _groupedRows = {};
     for (var row in _allProcessedRows) {
       String key = row['date_key'];
@@ -104,55 +129,15 @@ class _MonitoredPatientCardState extends State<MonitoredPatientCard> {
       _groupedRows[key]!.add(row);
     }
 
-    // 5. Calculate Nearest Future Time
-    DateTime nowUtc = DateTime.now().toUtc();
-    final nowLocal = tz.TZDateTime.from(nowUtc, bangkokTimezone);
+    final nowLocal = tz.TZDateTime.from(timerService.currentTime.value, bangkokTimezone);
 
     List<DateTime> futureTimes = _allProcessedRows.map((item) => item['local_date_time'] as DateTime).where((t) => t.isAfter(nowLocal)).toList();
 
     futureTimes.sort((a, b) => a.compareTo(b));
 
     _nearestFutureTime = futureTimes.isNotEmpty ? futureTimes.first : null;
-    _latestTimeText = _nearestFutureTime != null ? DateFormat('HH.mm.ss').format(_nearestFutureTime!) + 'n'.tr() : "-";
-  }
 
-  void _startNearestTimeCountdown() {
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_nearestFutureTime != null) {
-        final bangkokTimezone = tz.getLocation('Asia/Bangkok');
-        final nowLocal = tz.TZDateTime.from(DateTime.now().toUtc(), bangkokTimezone);
-        final nearestFutureTimeLocal = tz.TZDateTime.from(_nearestFutureTime!, bangkokTimezone);
-
-        if (nearestFutureTimeLocal.isAfter(nowLocal)) {
-          final difference = nearestFutureTimeLocal.difference(nowLocal);
-          final days = difference.inDays;
-          final hours = difference.inHours % 24;
-          final minutes = difference.inMinutes % 60;
-          final seconds = difference.inSeconds % 60;
-
-          if (mounted) {
-            setState(() {
-              _countdownText = " (${days > 0 ? '$days days ' : ''}${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')})";
-            });
-          }
-        } else {
-          if (mounted) {
-            setState(() {
-              _countdownText = " ";
-            });
-            _processInspectionData(); // Refresh data
-            _startNearestTimeCountdown(); // Restart timer
-          }
-        }
-      } else {
-        if (mounted) {
-          setState(() {
-            _countdownText = " ";
-          });
-        }
-      }
-    });
+    _latestTimeText = _nearestFutureTime != null ? '${DateFormat('HH.mm.ss').format(_nearestFutureTime!)}${'n'.tr()}' : '-';
   }
 
   @override
@@ -281,12 +266,19 @@ class _MonitoredPatientCardState extends State<MonitoredPatientCard> {
                             Text(fullname, textScaler: const TextScaler.linear(1.0), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                             Text("nextInspectionTime".tr(), textScaler: const TextScaler.linear(1.0), style: TextStyle(fontSize: 16)),
                             const Gap(2),
-                            Text.rich(
-                              textScaler: const TextScaler.linear(1.0),
-                              TextSpan(
-                                style: const TextStyle(fontSize: 16),
-                                children: [TextSpan(text: _latestTimeText), TextSpan(text: _countdownText, style: TextStyle(fontSize: 14, color: Colors.grey[600]))],
-                              ),
+                            ValueListenableBuilder<DateTime>(
+                              valueListenable: timerService.currentTime,
+                              builder: (context, now, child) {
+                                final countdown = _getCountdownText(now);
+
+                                return Text.rich(
+                                  textScaler: const TextScaler.linear(1.0),
+                                  TextSpan(
+                                    style: const TextStyle(fontSize: 16),
+                                    children: [TextSpan(text: _latestTimeText), TextSpan(text: countdown, style: TextStyle(fontSize: 14, color: Colors.grey[600]))],
+                                  ),
+                                );
+                              },
                             ),
                           ],
                         ),

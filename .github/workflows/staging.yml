@@ -36,7 +36,12 @@ jobs:
           cd android
           echo "$FIREBASE_CREDENTIALS" > firebase-key.json
           bundle install
-          bundle exec fastlane distribute_staging
+          bundle exec fastlane distribute_staging --verbose
+
+      - name: Android Debug Info on Failure
+        if: failure()
+        run: |
+          flutter build apk --release --verbose || true
 
   ios:
     runs-on: macos-15
@@ -68,6 +73,9 @@ jobs:
           channel: stable
           flutter-version: '3.44.8'
 
+      - name: Configure Flutter Build Flags
+        run: flutter config --no-enable-swift-package-manager
+
       - name: Install Dependencies
         run: |
           flutter pub get
@@ -92,12 +100,9 @@ jobs:
         working-directory: ios
         run: pod install
 
-      - name: Disable Swift Package Manager
-        run: flutter config --no-enable-swift-package-manager
-
       - name: Flutter Build iOS
         timeout-minutes: 45
-        run: flutter build ios --release --no-codesign
+        run: flutter build ios --release --no-codesign --verbose
 
       - name: Sign & Upload to TestFlight
         timeout-minutes: 45
@@ -115,7 +120,7 @@ jobs:
           FLUTTER_ROOT: ${{ env.FLUTTER_ROOT }}
         run: |
           bundle install
-          bundle exec fastlane distribute_staging
+          bundle exec fastlane distribute_staging --verbose
 
       - name: Show gym logs
         if: failure()

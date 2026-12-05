@@ -122,7 +122,7 @@ class _PatientCardExportState extends State<PatientCardExport> {
               EasyLoading.show(status: 'Preparing file...');
               final exportService = ExportServices();
 
-              Map<int, String> result = await exportService.export([widget.patient.patientId ?? ''], onCheckCancel: () => _isCanceled);
+              Map<int, String> result = await exportService.exportClientSide([widget.patient.patientId ?? ''], onCheckCancel: () => _isCanceled);
 
               if (_isCanceled) return;
 

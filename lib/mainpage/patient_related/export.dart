@@ -338,36 +338,48 @@ class _ExportPageState extends ConsumerState<ExportPage> {
       enableButton = false;
     });
 
-    EasyLoading.show(status: 'Downloading...');
+    EasyLoading.show(status: 'Generating report...');
 
-    final exportService = ExportServices();
-    List<String> patientIds = _filteredPatients.map((patient) => patient.patientId ?? '').toList();
+    try {
+      final exportService = ExportServices();
 
-    Map<int, String> result = await exportService.export(patientIds, onCheckCancel: () => isDownloadCanceled);
+      final patientIds = _filteredPatients.map((patient) => patient.patientId ?? '').where((id) => id.isNotEmpty).toList();
 
-    if (isDownloadCanceled) {
-      debugPrint("Stopping: User already canceled.");
-      return;
-    }
+      final result = await exportService.exportClientSide(patientIds, onCheckCancel: () => isDownloadCanceled);
 
-    EasyLoading.removeAllCallbacks();
-    EasyLoading.dismiss();
+      if (isDownloadCanceled || !mounted) return;
 
-    if (result.containsKey(200)) {
-      final filePath = result[200]!;
-      final file = XFile(filePath);
+      EasyLoading.removeAllCallbacks();
+      EasyLoading.dismiss();
 
-      if (!isDownloadCanceled && mounted) {
+      if (result.containsKey(200)) {
+        final file = XFile(result[200]!);
+
         debugPrint("Opening Share Sheet...");
+
         await SharePlus.instance.share(ShareParams(files: [file], sharePositionOrigin: box != null ? (box.localToGlobal(Offset.zero) & box.size) : null));
-      }
-    } else {
-      if (!isDownloadCanceled) {
+      } else {
         ValidateService(status: result, context: context).validate();
       }
-    }
+    } catch (e, stackTrace) {
+      debugPrint('Export error: $e');
+      debugPrintStack(stackTrace: stackTrace);
 
-    _setupEasyLoadingCallback();
+      if (mounted && !isDownloadCanceled) {
+        EasyLoading.showError('Failed to generate report');
+      }
+    } finally {
+      EasyLoading.removeAllCallbacks();
+      EasyLoading.dismiss();
+
+      if (mounted) {
+        setState(() {
+          enableButton = true;
+        });
+      }
+
+      _setupEasyLoadingCallback();
+    }
   }
 
   void _setupEasyLoadingCallback() {

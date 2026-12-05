@@ -12,7 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'dart:typed_data';
 
 class ExportServices {
-  Future<Map<int, String>> exportClientSide(List<String> patientIds, {bool Function()? onCheckCancel}) async {
+  Future<Map<int, String?>> exportClientSide(List<String> patientIds, {bool Function()? onCheckCancel}) async {
     try {
       final reports = <PatientReportModel>[];
 
@@ -21,7 +21,6 @@ class ExportServices {
           return {499: 'Canceled'};
         }
 
-        // Use your ReportService from the previous implementation.
         final report = await ReportService(ReportRepository(FirebaseFirestore.instance)).generatePatientReport(patientId);
 
         if (onCheckCancel?.call() ?? false) {
@@ -41,24 +40,19 @@ class ExportServices {
         return {499: 'Canceled'};
       }
 
-      try {
-        final file = await exportReportsWithClientSide(reports);
-        return {200: file.path};
-      } catch (e) {
-        if (e.toString().contains('USER_CANCELED')) {
-          return {499: 'User canceled the save dialog'};
-        }
+      final savedPath = await exportReportsWithClientSide(reports);
 
-        return {500: 'Internal Server Error: $e'};
-      }
-    } catch (e) {
+      return {200: savedPath};
+    } catch (e, stackTrace) {
+      debugPrint('Export error: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
       return {500: 'Internal Server Error: $e'};
     }
   }
 
-  Future<File> exportReportsWithClientSide(List<PatientReportModel> reports) async {
+  Future<String?> exportReportsWithClientSide(List<PatientReportModel> reports) async {
     final excel = Excel.createExcel();
-
     final usedNames = <String>{};
 
     for (int i = 0; i < reports.length; i++) {
@@ -86,22 +80,15 @@ class ExportServices {
     final fileName = 'patient_report_$timestamp.xlsx';
 
     if (Platform.isAndroid) {
-      final savedPath = await FlutterFileDialog.saveFile(params: SaveFileDialogParams(data: Uint8List.fromList(bytes), fileName: fileName));
-
-      if (savedPath == null) {
-        throw Exception('USER_CANCELED');
-      }
-
-      return File(savedPath);
+      return await FlutterFileDialog.saveFile(params: SaveFileDialogParams(data: Uint8List.fromList(bytes), fileName: fileName));
     }
 
     final directory = await getTemporaryDirectory();
-
     final file = File('${directory.path}/$fileName');
 
     await file.writeAsBytes(bytes, flush: true);
 
-    return file;
+    return file.path;
   }
 
   void _buildPatientSheet(Sheet sheet, PatientReportModel report) {

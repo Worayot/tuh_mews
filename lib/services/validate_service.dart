@@ -4,7 +4,7 @@ import 'package:tuh_mews/utils/flushbar.dart';
 
 class ValidateService {
   final BuildContext context;
-  final Map<int, String> status;
+  final Map<int, String?> status;
   final bool showSuccessFlushbar;
 
   ValidateService({required this.context, required this.status, this.showSuccessFlushbar = false});

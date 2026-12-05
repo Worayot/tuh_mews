@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,8 +17,7 @@ class AlarmService {
 
   AlarmService._internal();
 
-  final FlutterLocalNotificationsPlugin _notifications =
-  FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _notifications = FlutterLocalNotificationsPlugin();
 
   bool _isInitialized = false;
   bool _isRestoring = false;
@@ -42,70 +39,44 @@ class AlarmService {
 
     tz.initializeTimeZones();
 
-    const androidSettings =
-    AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    const iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
-    );
+    const iosSettings = DarwinInitializationSettings(requestAlertPermission: true, requestBadgePermission: true, requestSoundPermission: true);
 
-    const initSettings = InitializationSettings(
-      android: androidSettings,
-      iOS: iosSettings,
-    );
+    const initSettings = InitializationSettings(android: androidSettings, iOS: iosSettings);
 
     await _notifications.initialize(
       settings: initSettings,
-      onDidReceiveNotificationResponse:
-          (NotificationResponse response) {
-        debugPrint(
-          "Notification tapped: ${response.id}",
-        );
+      onDidReceiveNotificationResponse: (NotificationResponse response) {
+        debugPrint("Notification tapped: ${response.id}");
       },
-      onDidReceiveBackgroundNotificationResponse:
-      notificationTapBackground,
+      onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
 
     // =========================
     // IOS PERMISSION
     // =========================
 
-    final ios = _notifications
-        .resolvePlatformSpecificImplementation<
-        IOSFlutterLocalNotificationsPlugin
-    >();
+    final ios = _notifications.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
 
-    await ios?.requestPermissions(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+    await ios?.requestPermissions(alert: true, badge: true, sound: true);
 
     // =========================
     // ANDROID CHANNELS
     // =========================
 
-    final android = _notifications
-        .resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin
-    >();
+    final android = _notifications.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
     // DEFAULT SOUND CHANNEL
     await android?.createNotificationChannel(
       const AndroidNotificationChannel(
         defaultChannel,
         'Default Alarm',
-        description:
-        'Alarm notification using alarm.mp3',
+        description: 'Alarm notification using alarm.mp3',
         importance: Importance.max,
         playSound: true,
         enableVibration: true,
-        sound:
-        RawResourceAndroidNotificationSound(
-          'alarm',
-        ),
+        sound: RawResourceAndroidNotificationSound('alarm'),
       ),
     );
 
@@ -114,15 +85,11 @@ class AlarmService {
       const AndroidNotificationChannel(
         alarm2Channel,
         'Alarm 2',
-        description:
-        'Alarm notification using alarm2.mp3',
+        description: 'Alarm notification using alarm2.mp3',
         importance: Importance.max,
         playSound: true,
         enableVibration: true,
-        sound:
-        RawResourceAndroidNotificationSound(
-          'alarm2',
-        ),
+        sound: RawResourceAndroidNotificationSound('alarm2'),
       ),
     );
 
@@ -131,15 +98,11 @@ class AlarmService {
       const AndroidNotificationChannel(
         criticalChannel,
         'Critical Alarm',
-        description:
-        'Alarm notification using critical.mp3',
+        description: 'Alarm notification using critical.mp3',
         importance: Importance.max,
         playSound: true,
         enableVibration: true,
-        sound:
-        RawResourceAndroidNotificationSound(
-          'critical',
-        ),
+        sound: RawResourceAndroidNotificationSound('critical'),
       ),
     );
 
@@ -151,12 +114,9 @@ class AlarmService {
 
     await android?.requestExactAlarmsPermission();
 
-    final canExact =
-    await android?.canScheduleExactNotifications();
+    final canExact = await android?.canScheduleExactNotifications();
 
-    debugPrint(
-      "canScheduleExactNotifications = $canExact",
-    );
+    debugPrint("canScheduleExactNotifications = $canExact");
 
     // =========================
     // RESTORE SAVED ALARMS
@@ -166,9 +126,7 @@ class AlarmService {
 
     _isInitialized = true;
 
-    debugPrint(
-      "AlarmService initialized successfully",
-    );
+    debugPrint("AlarmService initialized successfully");
   }
 
   // =========================
@@ -208,30 +166,22 @@ class AlarmService {
   // =========================
 
   Future<bool> ensureAlarmPermission() async {
-    final android = _notifications
-        .resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin
-    >();
+    final android = _notifications.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
-    final ios = _notifications
-        .resolvePlatformSpecificImplementation<
-        IOSFlutterLocalNotificationsPlugin
-    >();
+    final ios = _notifications.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
 
     if (ios != null) {
       return true;
     }
 
     if (android != null) {
-      final notifGranted =
-      await android.requestNotificationsPermission();
+      final notifGranted = await android.requestNotificationsPermission();
 
       if (notifGranted != true) {
         return false;
       }
 
-      final exactGranted =
-      await android.requestExactAlarmsPermission();
+      final exactGranted = await android.requestExactAlarmsPermission();
 
       return exactGranted ?? false;
     }
@@ -243,53 +193,31 @@ class AlarmService {
   // SET ALARM
   // =========================
 
-  Future<void> setAlarm({
-    required int id,
-    required DateTime dateTime,
-    required String title,
-    required String body,
-    String? patientID,
-    String sound = 'alarm',
-  }) async {
-    debugPrint(
-      "setAlarm called for sound: $sound",
-    );
+  Future<void> setAlarm({required int id, required DateTime dateTime, required String title, required String body, String? patientID, String sound = 'alarm'}) async {
+    debugPrint("setAlarm called for sound: $sound");
 
     if (!_isRestoring) {
-      final allowed =
-      await ensureAlarmPermission();
+      final allowed = await ensureAlarmPermission();
 
       if (!allowed) {
-        debugPrint(
-          "Alarm NOT scheduled: permission denied",
-        );
+        debugPrint("Alarm NOT scheduled: permission denied");
         return;
       }
     }
 
     final now = tz.TZDateTime.now(tz.local);
 
-    tz.TZDateTime scheduled =
-    tz.TZDateTime.from(
-      dateTime,
-      tz.local,
-    );
+    tz.TZDateTime scheduled = tz.TZDateTime.from(dateTime, tz.local);
 
     if (scheduled.isBefore(now)) {
-      debugPrint(
-        "Scheduled time in past → pushing to tomorrow",
-      );
+      debugPrint("Scheduled time in past → pushing to tomorrow");
 
-      scheduled = scheduled.add(
-        const Duration(days: 1),
-      );
+      scheduled = scheduled.add(const Duration(days: 1));
     }
 
-    final channelId =
-    _getChannelId(sound);
+    final channelId = _getChannelId(sound);
 
-    final channelName =
-    _getChannelName(sound);
+    final channelName = _getChannelName(sound);
 
     await _notifications.zonedSchedule(
       id: id,
@@ -300,115 +228,59 @@ class AlarmService {
         android: AndroidNotificationDetails(
           channelId,
           channelName,
-          channelDescription:
-          'Alarm notifications',
+          channelDescription: 'Alarm notifications',
           importance: Importance.max,
           priority: Priority.high,
           fullScreenIntent: true,
           playSound: true,
-          sound:
-          RawResourceAndroidNotificationSound(
-            sound,
-          ),
-          audioAttributesUsage:
-          AudioAttributesUsage.alarm,
+          sound: RawResourceAndroidNotificationSound(sound),
+          audioAttributesUsage: AudioAttributesUsage.alarm,
           enableVibration: true,
-          vibrationPattern:
-          Int64List.fromList([
-            0,
-            1000,
-            500,
-            1000,
-          ]),
-          category:
-          AndroidNotificationCategory.alarm,
-          visibility:
-          NotificationVisibility.public,
+          vibrationPattern: Int64List.fromList([0, 1000, 500, 1000]),
+          category: AndroidNotificationCategory.alarm,
+          visibility: NotificationVisibility.public,
         ),
-        iOS: DarwinNotificationDetails(
-          presentAlert: true,
-          presentSound: true,
-          sound: '$sound.mp3',
-          interruptionLevel:
-          InterruptionLevel.critical,
-        ),
+        iOS: DarwinNotificationDetails(presentAlert: true, presentSound: true, sound: '$sound.mp3', interruptionLevel: InterruptionLevel.critical),
       ),
-      androidScheduleMode:
-      AndroidScheduleMode
-          .exactAllowWhileIdle,
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
     );
 
-    debugPrint(
-      "Alarm scheduled successfully: ID=$id sound=$sound",
-    );
+    debugPrint("Alarm scheduled successfully: ID=$id sound=$sound");
 
-    await saveAlarmToPrefs(
-      id,
-      dateTime,
-      title,
-      body,
-      sound,
-      patientID,
-    );
+    await saveAlarmToPrefs(id, dateTime, title, body, sound, patientID);
   }
 
   // =========================
   // SHOW TEST NOTIFICATION
   // =========================
 
-  Future<void> showTestNotification({
-    String sound = 'alarm',
-  }) async {
-    final channelId =
-    _getChannelId(sound);
+  Future<void> showTestNotification({String sound = 'alarm'}) async {
+    final channelId = _getChannelId(sound);
 
-    final channelName =
-    _getChannelName(sound);
+    final channelName = _getChannelName(sound);
 
-    final androidDetails =
-    AndroidNotificationDetails(
+    final androidDetails = AndroidNotificationDetails(
       channelId,
       channelName,
-      channelDescription:
-      'Alarm notifications',
+      channelDescription: 'Alarm notifications',
       importance: Importance.max,
       priority: Priority.high,
       playSound: true,
-      sound:
-      RawResourceAndroidNotificationSound(
-        sound,
-      ),
+      sound: RawResourceAndroidNotificationSound(sound),
       fullScreenIntent: true,
-      category:
-      AndroidNotificationCategory.alarm,
-      visibility:
-      NotificationVisibility.public,
+      category: AndroidNotificationCategory.alarm,
+      visibility: NotificationVisibility.public,
       enableVibration: true,
-      audioAttributesUsage:
-      AudioAttributesUsage.alarm,
+      audioAttributesUsage: AudioAttributesUsage.alarm,
     );
 
-    final iosDetails =
-    DarwinNotificationDetails(
-      presentAlert: true,
-      presentBadge: true,
-      presentSound: true,
-      sound: '$sound.mp3',
-      interruptionLevel:
-      InterruptionLevel.critical,
-    );
+    final iosDetails = DarwinNotificationDetails(presentAlert: true, presentBadge: true, presentSound: true, sound: '$sound.mp3', interruptionLevel: InterruptionLevel.critical);
 
     await _notifications.show(
-      id: DateTime.now()
-          .millisecondsSinceEpoch ~/
-          1000,
+      id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
       title: 'TUH MEWS Test',
       body: 'Playing sound: $sound',
-      notificationDetails:
-      NotificationDetails(
-        android: androidDetails,
-        iOS: iosDetails,
-      ),
+      notificationDetails: NotificationDetails(android: androidDetails, iOS: iosDetails),
     );
   }
 
@@ -416,20 +288,12 @@ class AlarmService {
   // STOP SINGLE ALARM
   // =========================
 
-  Future<void> stopAlarm(
-      int alarmId,
-      ) async {
-    await _notifications.cancel(
-      id: alarmId,
-    );
+  Future<void> stopAlarm(int alarmId) async {
+    await _notifications.cancel(id: alarmId);
 
-    await removeAlarmFromPrefs(
-      alarmId,
-    );
+    await removeAlarmFromPrefs(alarmId);
 
-    debugPrint(
-      'Alarm $alarmId cancelled',
-    );
+    debugPrint('Alarm $alarmId cancelled');
   }
 
   // =========================
@@ -439,88 +303,41 @@ class AlarmService {
   Future<void> stopAllAlarms() async {
     await _notifications.cancelAll();
 
-    final prefs =
-    await SharedPreferences.getInstance();
+    final prefs = await SharedPreferences.getInstance();
 
-    await prefs.remove(
-      'scheduled_alarms',
-    );
+    await prefs.remove('scheduled_alarms');
 
-    debugPrint(
-      'All alarms cancelled',
-    );
+    debugPrint('All alarms cancelled');
   }
 
   // =========================
   // SAVE ALARM
   // =========================
 
-  Future<void> saveAlarmToPrefs(
-      int id,
-      DateTime dateTime,
-      String title,
-      String body,
-      String sound,
-      String? patientID,
-      ) async {
-    final prefs =
-    await SharedPreferences.getInstance();
+  Future<void> saveAlarmToPrefs(int id, DateTime dateTime, String title, String body, String sound, String? patientID) async {
+    final prefs = await SharedPreferences.getInstance();
 
-    List<String> savedAlarms =
-        prefs.getStringList(
-          'scheduled_alarms',
-        ) ??
-            [];
+    List<String> savedAlarms = prefs.getStringList('scheduled_alarms') ?? [];
 
-    savedAlarms.removeWhere(
-          (item) =>
-      jsonDecode(item)['id'] == id,
-    );
+    savedAlarms.removeWhere((item) => jsonDecode(item)['id'] == id);
 
-    savedAlarms.add(
-      jsonEncode({
-        'id': id,
-        'patientId': patientID,
-        'dateTime':
-        dateTime.toIso8601String(),
-        'title': title,
-        'body': body,
-        'sound': sound,
-      }),
-    );
+    savedAlarms.add(jsonEncode({'id': id, 'patientId': patientID, 'dateTime': dateTime.toIso8601String(), 'title': title, 'body': body, 'sound': sound}));
 
-    await prefs.setStringList(
-      'scheduled_alarms',
-      savedAlarms,
-    );
+    await prefs.setStringList('scheduled_alarms', savedAlarms);
   }
 
   // =========================
   // REMOVE ALARM
   // =========================
 
-  Future<void> removeAlarmFromPrefs(
-      int alarmId,
-      ) async {
-    final prefs =
-    await SharedPreferences.getInstance();
+  Future<void> removeAlarmFromPrefs(int alarmId) async {
+    final prefs = await SharedPreferences.getInstance();
 
-    List<String> savedAlarms =
-        prefs.getStringList(
-          'scheduled_alarms',
-        ) ??
-            [];
+    List<String> savedAlarms = prefs.getStringList('scheduled_alarms') ?? [];
 
-    savedAlarms.removeWhere(
-          (item) =>
-      jsonDecode(item)['id'] ==
-          alarmId,
-    );
+    savedAlarms.removeWhere((item) => jsonDecode(item)['id'] == alarmId);
 
-    await prefs.setStringList(
-      'scheduled_alarms',
-      savedAlarms,
-    );
+    await prefs.setStringList('scheduled_alarms', savedAlarms);
   }
 
   // =========================
@@ -528,156 +345,90 @@ class AlarmService {
   // =========================
 
   Future<void> restoreAlarms() async {
-    debugPrint(
-      "restoreAlarms START",
-    );
+    debugPrint("restoreAlarms START");
 
-    final prefs =
-    await SharedPreferences.getInstance();
+    final prefs = await SharedPreferences.getInstance();
 
-    List<String> saved =
-        prefs.getStringList(
-          'scheduled_alarms',
-        ) ??
-            [];
+    List<String> saved = prefs.getStringList('scheduled_alarms') ?? [];
 
     _isRestoring = true;
 
-    final now =
-    tz.TZDateTime.now(tz.local);
+    final now = tz.TZDateTime.now(tz.local);
 
     for (final item in saved) {
       final data = jsonDecode(item);
 
-      final scheduled =
-      tz.TZDateTime.from(
-        DateTime.parse(
-          data['dateTime'],
-        ),
-        tz.local,
-      );
+      final scheduled = tz.TZDateTime.from(DateTime.parse(data['dateTime']), tz.local);
 
       if (scheduled.isBefore(now)) {
-        debugPrint(
-          "SKIPPED past alarm: ${data['id']}",
-        );
+        debugPrint("SKIPPED past alarm: ${data['id']}");
 
         continue;
       }
 
-      final sound =
-          data['sound'] ?? 'alarm';
+      final sound = data['sound'] ?? 'alarm';
 
-      final channelId =
-      _getChannelId(sound);
+      final channelId = _getChannelId(sound);
 
-      final channelName =
-      _getChannelName(sound);
+      final channelName = _getChannelName(sound);
 
       await _notifications.zonedSchedule(
         id: data['id'],
         title: data['title'],
         body: data['body'],
         scheduledDate: scheduled,
-        notificationDetails:
-        NotificationDetails(
-          android:
-          AndroidNotificationDetails(
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
             channelId,
             channelName,
-            importance:
-            Importance.max,
-            priority:
-            Priority.high,
-            fullScreenIntent:
-            true,
+            importance: Importance.max,
+            priority: Priority.high,
+            fullScreenIntent: true,
             playSound: true,
-            sound:
-            RawResourceAndroidNotificationSound(
-              sound,
-            ),
-            enableVibration:
-            true,
-            category:
-            AndroidNotificationCategory
-                .alarm,
-            visibility:
-            NotificationVisibility
-                .public,
-            audioAttributesUsage:
-            AudioAttributesUsage
-                .alarm,
+            sound: RawResourceAndroidNotificationSound(sound),
+            enableVibration: true,
+            category: AndroidNotificationCategory.alarm,
+            visibility: NotificationVisibility.public,
+            audioAttributesUsage: AudioAttributesUsage.alarm,
           ),
-          iOS:
-          DarwinNotificationDetails(
-            presentAlert: true,
-            presentSound: true,
-            sound:
-            '$sound.mp3',
-            interruptionLevel:
-            InterruptionLevel
-                .critical,
-          ),
+          iOS: DarwinNotificationDetails(presentAlert: true, presentSound: true, sound: '$sound.mp3', interruptionLevel: InterruptionLevel.critical),
         ),
-        androidScheduleMode:
-        AndroidScheduleMode
-            .exactAllowWhileIdle,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       );
 
-      debugPrint(
-        "Restored alarm ID: ${data['id']}",
-      );
+      debugPrint("Restored alarm ID: ${data['id']}");
     }
 
     _isRestoring = false;
 
-    debugPrint(
-      "restoreAlarms END",
-    );
+    debugPrint("restoreAlarms END");
   }
 
   // =========================
   // CANCEL BY PATIENT ID
   // =========================
 
-  Future<void> cancelAlarmsByPatientId({
-    required String patientId,
-  }) async {
-    final prefs =
-    await SharedPreferences.getInstance();
+  Future<void> cancelAlarmsByPatientId({required String patientId}) async {
+    final prefs = await SharedPreferences.getInstance();
 
-    List<String> savedAlarms =
-        prefs.getStringList(
-          'scheduled_alarms',
-        ) ??
-            [];
+    List<String> savedAlarms = prefs.getStringList('scheduled_alarms') ?? [];
 
     List<String> remainingAlarms = [];
 
     for (String item in savedAlarms) {
       final data = jsonDecode(item);
 
-      if (data['patientId'] ==
-          patientId) {
-        await _notifications.cancel(
-          id: data['id'],
-        );
+      if (data['patientId'] == patientId) {
+        await _notifications.cancel(id: data['id']);
 
-        debugPrint(
-          "Cancelled notification ID: ${data['id']}",
-        );
+        debugPrint("Cancelled notification ID: ${data['id']}");
       } else {
         remainingAlarms.add(item);
       }
     }
 
-    await prefs.setStringList(
-      'scheduled_alarms',
-      remainingAlarms,
-    );
+    await prefs.setStringList('scheduled_alarms', remainingAlarms);
 
-    debugPrint(
-      "All alarms for patient $patientId removed.",
-    );
+    debugPrint("All alarms for patient $patientId removed.");
   }
 }

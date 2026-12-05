@@ -23,8 +23,12 @@ void showTimeManager({
   _loadTimezone().then((_) {
     if (!context.mounted) return;
 
-    int selectedHour = 0;
-    int selectedMinute = 0;
+    final now = DateTime.now();
+    final hr = now.hour;
+    final min = now.minute;
+
+    int selectedHour = hr;
+    int selectedMinute = min;
 
     FixedExtentScrollController hourController = FixedExtentScrollController(initialItem: selectedHour);
     FixedExtentScrollController minuteController = FixedExtentScrollController(initialItem: selectedMinute);

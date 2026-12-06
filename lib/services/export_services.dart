@@ -11,7 +11,7 @@ import 'package:flutter_file_dialog/flutter_file_dialog.dart';
 import 'package:flutter/foundation.dart';
 
 class ExportServices {
-  Future<Map<int, String?>> exportClientSide(List<String> patientIds, {bool Function()? onCheckCancel}) async {
+  Future<Map<int, String?>> exportClientSide(List<String> patientIds, {bool Function()? onCheckCancel, VoidCallback? onBeforeSave}) async {
     try {
       final reports = <PatientReportModel>[];
 
@@ -39,7 +39,13 @@ class ExportServices {
         return {499: 'Canceled'};
       }
 
+      onBeforeSave?.call();
+
       final savedPath = await exportReportsWithClientSide(reports);
+
+      if (savedPath == null) {
+        return {499: 'User canceled the save dialog'};
+      }
 
       return {200: savedPath};
     } catch (e, stackTrace) {

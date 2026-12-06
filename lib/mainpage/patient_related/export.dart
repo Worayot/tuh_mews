@@ -7,6 +7,7 @@ import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:tuh_mews/func/filter_patient.dart';
 import 'package:tuh_mews/models/patient.dart';
 import 'package:tuh_mews/models/patient_filter_state.dart';
@@ -80,11 +81,6 @@ class _ExportPageState extends ConsumerState<ExportPage> {
     EasyLoading.instance
       ..dismissOnTap = true
       ..userInteractions = true;
-    EasyLoading.addStatusCallback((status) {
-      if (status == EasyLoadingStatus.dismiss) {
-        cancelDownload();
-      }
-    });
 
     FirebaseFirestore.instance.collection('patients').snapshots().listen((snapshot) {
       final patients =
@@ -123,7 +119,6 @@ class _ExportPageState extends ConsumerState<ExportPage> {
     hnController.dispose();
     bedController.dispose();
 
-    EasyLoading.removeAllCallbacks();
     EasyLoading.instance
       ..dismissOnTap = false
       ..userInteractions = false;
@@ -329,6 +324,8 @@ class _ExportPageState extends ConsumerState<ExportPage> {
   }
 
   Future<void> _exportAll(BuildContext buttonContext) async {
+    final box = buttonContext.findRenderObject() as RenderBox?;
+
     setState(() {
       isDownloadCanceled = false;
       enableButton = false;
@@ -341,43 +338,45 @@ class _ExportPageState extends ConsumerState<ExportPage> {
 
       final patientIds = _filteredPatients.map((patient) => patient.patientId ?? '').where((id) => id.isNotEmpty).toList();
 
-      final result = await exportService.exportClientSide(patientIds, onCheckCancel: () => isDownloadCanceled);
+      final result = await exportService.exportClientSide(
+        patientIds,
+        onCheckCancel: () => isDownloadCanceled,
+        onBeforeSave: () {
+          EasyLoading.dismiss();
+        },
+      );
 
       if (!mounted || isDownloadCanceled) return;
 
       if (result.containsKey(200)) {
-        EasyLoading.showSuccess('Report saved successfully');
+        final filePath = result[200];
+
+        if (filePath == null) {
+          EasyLoading.showError('File path not found');
+          return;
+        }
+
+        await SharePlus.instance.share(
+          ShareParams(files: [XFile(filePath)], subject: 'Patient MEWS Report', sharePositionOrigin: box != null ? (box.localToGlobal(Offset.zero) & box.size) : null),
+        );
       } else if (result.containsKey(499)) {
         EasyLoading.dismiss();
       } else {
-        EasyLoading.showError(result.values.first ?? '');
+        EasyLoading.showError(result.values.first ?? 'Export failed');
       }
     } catch (e, stackTrace) {
       debugPrint('Export error: $e');
       debugPrintStack(stackTrace: stackTrace);
 
-      if (mounted && !isDownloadCanceled) {
+      if (mounted) {
         EasyLoading.showError('Failed to generate report');
       }
     } finally {
-      EasyLoading.removeAllCallbacks();
-      EasyLoading.dismiss();
-
       if (mounted) {
         setState(() {
           enableButton = true;
         });
       }
-
-      _setupEasyLoadingCallback();
     }
-  }
-
-  void _setupEasyLoadingCallback() {
-    EasyLoading.addStatusCallback((status) {
-      if (status == EasyLoadingStatus.dismiss) {
-        cancelDownload();
-      }
-    });
   }
 }

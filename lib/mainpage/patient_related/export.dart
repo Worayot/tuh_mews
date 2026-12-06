@@ -15,6 +15,7 @@ import 'package:tuh_mews/services/export_services.dart';
 import 'package:tuh_mews/utils/flushbar.dart';
 import 'package:tuh_mews/utils/patient_card_export.dart';
 import 'package:tuh_mews/utils/warning_dialog.dart';
+import 'dart:io';
 
 class ExportPage extends ConsumerStatefulWidget {
   const ExportPage({super.key});
@@ -356,9 +357,13 @@ class _ExportPageState extends ConsumerState<ExportPage> {
           return;
         }
 
-        await SharePlus.instance.share(
-          ShareParams(files: [XFile(filePath)], subject: 'Patient MEWS Report', sharePositionOrigin: box != null ? (box.localToGlobal(Offset.zero) & box.size) : null),
-        );
+        if (Platform.isIOS) {
+          await SharePlus.instance.share(
+            ShareParams(files: [XFile(filePath)], subject: 'Patient MEWS Report', sharePositionOrigin: box != null ? (box.localToGlobal(Offset.zero) & box.size) : null),
+          );
+        } else if (Platform.isAndroid) {
+          EasyLoading.showSuccess('Report saved successfully');
+        }
       } else if (result.containsKey(499)) {
         EasyLoading.dismiss();
       } else {

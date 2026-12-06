@@ -95,13 +95,9 @@ class ExportServices {
 
     // Patient information
     _appendRow(sheet, ['ชื่อ-นามสกุล', report.fullname]);
-
     _appendRow(sheet, ['อายุ', report.age, 'เพศ', report.gender]);
-
     _appendRow(sheet, ['หมายเลขเตียง', report.bedNumber]);
-
     _appendRow(sheet, ['หมายเลขโรงพยาบาล', report.hospitalNumber]);
-
     _appendRow(sheet, ['หอผู้ป่วย', report.ward]);
 
     sheet.appendRow([TextCellValue('')]);
@@ -118,7 +114,7 @@ class ExportServices {
     // MEWS records
     for (final record in report.records) {
       sheet.appendRow([
-        TextCellValue(record.time == null ? '-' : DateFormat('dd/MM/yyyy HH:mm').format(record.time!)),
+        TextCellValue(record.assessedTime == null ? '-' : DateFormat('dd/MM/yyyy HH:mm').format(record.assessedTime!.toLocal())),
         TextCellValue(record.consciousness),
         TextCellValue(record.temperature),
         TextCellValue(record.heartRate),

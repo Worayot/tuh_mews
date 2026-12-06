@@ -60,7 +60,7 @@ class ReportService {
 
       reportRows.add(
         MewsReportRow(
-          time: _parseDateTime(mews['time']),
+          assessedTime: _parseDateTime(mews['assessed_time']),
           consciousness: _value(mews['consciousness']),
           temperature: _value(mews['temperature']),
           heartRate: _value(mews['heart_rate']),
@@ -78,9 +78,9 @@ class ReportService {
 
     // Sort ascending by time.
     reportRows.sort((a, b) {
-      if (a.time == null) return -1;
-      if (b.time == null) return 1;
-      return a.time!.compareTo(b.time!);
+      if (a.assessedTime == null) return -1;
+      if (b.assessedTime == null) return 1;
+      return a.assessedTime!.compareTo(b.assessedTime!);
     });
 
     return PatientReportModel(

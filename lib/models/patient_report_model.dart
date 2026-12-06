@@ -22,7 +22,7 @@ class PatientReportModel {
 }
 
 class MewsReportRow {
-  final DateTime? time;
+  final DateTime? assessedTime;
   final String consciousness;
   final String temperature;
   final String heartRate;
@@ -36,7 +36,7 @@ class MewsReportRow {
   final String auditorName;
 
   MewsReportRow({
-    this.time,
+    this.assessedTime,
     required this.consciousness,
     required this.temperature,
     required this.heartRate,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:tuh_mews/utils/app_version/app_version_text.dart';
 import 'package:tuh_mews/utils/custom_header.dart';
 import 'package:tuh_mews/utils/flushbar.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -59,7 +60,7 @@ class AboutAppPage extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(12),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.grey.withOpacity(0.3),
+                                      color: Colors.grey.withValues(alpha: 0.3),
                                       spreadRadius: 2,
                                       blurRadius: 5,
                                       offset: const Offset(0, 3), // Position of the shadow
@@ -70,6 +71,7 @@ class AboutAppPage extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text("application".tr(), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                                    AppVersionText(),
                                     const Gap(10),
                                     Text("aboutAppContent".tr(), style: const TextStyle(fontSize: 14)),
                                     const Gap(16),

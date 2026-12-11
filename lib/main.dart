@@ -19,8 +19,7 @@ void main() async {
 
   tzdata.initializeTimeZones();
   try {
-    final String timeZoneName =
-        (await FlutterTimezone.getLocalTimezone()).identifier;
+    final String timeZoneName = (await FlutterTimezone.getLocalTimezone()).identifier;
     tz.setLocalLocation(tz.getLocation(timeZoneName));
   } catch (e) {
     tz.setLocalLocation(tz.getLocation('UTC'));
@@ -31,10 +30,7 @@ void main() async {
 
   await EasyLocalization.ensureInitialized();
 
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
 
   runApp(
     ProviderScope(
@@ -42,10 +38,7 @@ void main() async {
         supportedLocales: const [Locale('en', 'US'), Locale('th', 'TH')],
         path: 'lang',
         fallbackLocale: const Locale('th', 'TH'),
-        child: provider.ChangeNotifierProvider(
-          create: (context) => UserDataProvider()..loadUserData(),
-          child: const MyApp(),
-        ),
+        child: provider.ChangeNotifierProvider(create: (context) => UserDataProvider()..loadUserData(), child: const MyApp()),
       ),
     ),
   );
@@ -73,43 +66,45 @@ void configLoading() {
     ..dismissOnTap = false;
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final upgrader = Upgrader(
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final Upgrader upgrader;
+
+  @override
+  void initState() {
+    super.initState();
+
+    upgrader = Upgrader(
       debugLogging: true,
       countryCode: 'TH',
       debugDisplayAlways: false,
       durationUntilAlertAgain: const Duration(days: 1),
-      messages: null,
-      storeController: UpgraderStoreController(
-        onAndroid: () => UpgraderPlayStore(),
-        oniOS: () => UpgraderAppStore(),
-      ),
+      storeController: UpgraderStoreController(onAndroid: () => UpgraderPlayStore(), oniOS: () => UpgraderAppStore()),
     );
+  }
 
-    return UpgradeAlert(
-      upgrader: upgrader,
-      barrierDismissible: false,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'TUH MEWs',
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-          useMaterial3: true,
-          bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-            selectedItemColor: Colors.blue,
-            unselectedItemColor: Colors.grey,
-          ),
-        ),
-        localizationsDelegates: context.localizationDelegates,
-        supportedLocales: context.supportedLocales,
-        locale: context.locale,
-        home: AuthGate(),
-        builder: EasyLoading.init(),
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'TUH MEWs',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        useMaterial3: true,
+        bottomNavigationBarTheme: const BottomNavigationBarThemeData(selectedItemColor: Colors.blue, unselectedItemColor: Colors.grey),
       ),
+      localizationsDelegates: context.localizationDelegates,
+      supportedLocales: context.supportedLocales,
+      locale: context.locale,
+      home: AuthGate(),
+      // home: UpgradeAlert(upgrader: upgrader, barrierDismissible: false, child: AuthGate()),
+      builder: EasyLoading.init(),
     );
   }
 }

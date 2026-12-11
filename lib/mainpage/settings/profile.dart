@@ -13,7 +13,7 @@ class ProfileSettingsPage extends StatefulWidget {
   const ProfileSettingsPage({super.key});
 
   @override
-  _ProfileSettingsPageState createState() => _ProfileSettingsPageState();
+  State<ProfileSettingsPage> createState() => _ProfileSettingsPageState();
 }
 
 class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
@@ -146,9 +146,9 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                             height: size.height * 0.5,
                             padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 10),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.75),
+                              color: Colors.white.withValues(alpha: 0.75),
                               borderRadius: BorderRadius.circular(12),
-                              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 5, offset: const Offset(0, 3))],
+                              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 5, offset: const Offset(0, 3))],
                             ),
                             child: SingleChildScrollView(
                               child: Padding(

@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:tuh_mews/models/nursing_component.dart';
-import 'package:tuh_mews/utils/mews_form/mews_forms.dart';
+import 'package:tuh_mews/utils/mews_form/mews_forms_instant.dart';
 import 'package:tuh_mews/utils/note_editor.dart';
 import 'package:tuh_mews/utils/nursing.dart';
 import 'package:tuh_mews/utils/show_datetime.dart';
@@ -104,7 +104,7 @@ class AssessTableRowWidget extends StatelessWidget {
                         showDialog(
                           context: context,
                           builder: (BuildContext context) {
-                            return MEWsForms(patientId: patientId, noteID: noteID, onPop: onPop, relatedAlarmStringIDs: [stringToHash, secondStringToHash]);
+                            return MEWsForm(patientId: patientId, noteID: noteID, onPop: onPop, relatedAlarmStringIDs: [stringToHash, secondStringToHash]);
                           },
                         );
                       }

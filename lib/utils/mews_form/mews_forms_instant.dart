@@ -6,31 +6,35 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tuh_mews/func/calculate_mews.dart';
 import 'package:tuh_mews/func/mews_input_validator.dart';
+import 'package:tuh_mews/func/string_transformer.dart';
 import 'package:tuh_mews/models/inspection_note.dart';
 import 'package:tuh_mews/models/parameters.dart';
 import 'package:tuh_mews/models/patient_id_name.dart';
 import 'package:tuh_mews/provider/patient_id_name_provider.dart';
 import 'package:tuh_mews/results/result_screens.dart';
+import 'package:tuh_mews/services/alarm_services.dart';
 import 'package:tuh_mews/services/mews_services.dart';
 import 'package:tuh_mews/services/validate_service.dart';
 import 'package:tuh_mews/utils/mews_form/model/mews_form_state.dart';
 import 'package:tuh_mews/utils/mews_form/state/mews_form_controller.dart';
 import 'package:tuh_mews/utils/mews_form/state/mews_form_provider.dart';
 
-class InstantMEWsForm extends ConsumerStatefulWidget {
+class MEWsForm extends ConsumerStatefulWidget {
   final String? patientId;
-  final String auditorId;
+  final String? auditorId;
   final VoidCallback onPop;
   final bool showPatientSelector;
 
-  const InstantMEWsForm({super.key, this.patientId, required this.auditorId, required this.onPop, this.showPatientSelector = false});
+  final String? noteID;
+  final List<String>? relatedAlarmStringIDs;
+
+  const MEWsForm({super.key, this.patientId, this.auditorId, required this.onPop, this.showPatientSelector = false, this.noteID, this.relatedAlarmStringIDs});
 
   @override
-  // ignore: library_private_types_in_public_api
-  _InstantMEWsFormState createState() => _InstantMEWsFormState();
+  ConsumerState<MEWsForm> createState() => _MEWsFormState();
 }
 
-class _InstantMEWsFormState extends ConsumerState<InstantMEWsForm> {
+class _MEWsFormState extends ConsumerState<MEWsForm> {
   final TextEditingController heartRateController = TextEditingController();
   final TextEditingController temperatureController = TextEditingController();
   final TextEditingController sysBloodPressureController = TextEditingController();
@@ -42,6 +46,7 @@ class _InstantMEWsFormState extends ConsumerState<InstantMEWsForm> {
   final FocusNode sysBpFocusNode = FocusNode();
   final FocusNode diasBpFocusNode = FocusNode();
   String consciousnessValue = "-";
+  late bool hasNoteId;
 
   @override
   void initState() {
@@ -52,6 +57,8 @@ class _InstantMEWsFormState extends ConsumerState<InstantMEWsForm> {
         ref.read(mewsFormProvider.notifier).setPatient(PatientIdName(id: widget.patientId!, name: ''));
       });
     }
+
+    hasNoteId = widget.noteID != null;
   }
 
   @override
@@ -443,13 +450,15 @@ class _InstantMEWsFormState extends ConsumerState<InstantMEWsForm> {
                                 actions: <Widget>[
                                   TextButton(
                                     onPressed: () {
-                                      Navigator.of(dialogContext).pop(false); // User pressed cancel
+                                      Navigator.of(dialogContext).pop(false);
+                                      debugPrint("Reset button: User pressed cancel");
                                     },
                                     child: Text("cancel".tr()),
                                   ),
                                   TextButton(
                                     onPressed: () {
-                                      Navigator.of(dialogContext).pop(true); // User confirmed
+                                      Navigator.of(dialogContext).pop(true);
+                                      debugPrint("Reset button: User confirmed");
                                     },
                                     child: Text("confirm".tr()),
                                   ),
@@ -490,9 +499,7 @@ class _InstantMEWsFormState extends ConsumerState<InstantMEWsForm> {
                         onPressed:
                             enableButton
                                 ? () async {
-                                  notifier.toggleCalculating();
-                                  createNoteAndMews(showPatientSelector);
-                                  notifier.toggleCalculating();
+                                  createNoteAndMewsIfNotHasNote(showPatientSelector, notifier);
                                 }
                                 : () {},
                         child: Text('calculate'.tr(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
@@ -522,7 +529,17 @@ class _InstantMEWsFormState extends ConsumerState<InstantMEWsForm> {
     );
   }
 
-  void createNoteAndMews(bool showPatientSelector) async {
+  void stopAlarmsIfHasRelatedAlarms({List<String>? relatedAlarmStringIDs}) {
+    if (relatedAlarmStringIDs == null) return;
+
+    for (String alarmStringID in relatedAlarmStringIDs) {
+      int alarmID = StringTransformer().generateID(alarmStringID);
+      AlarmService().stopAlarm(alarmID);
+    }
+  }
+
+  void createNoteAndMewsIfNotHasNote(bool showPatientSelector, MewsFormController notifier) async {
+    // notifier.toggleIsCalculating();
     DateTime now = DateTime.now();
 
     // Add new Note in Database collection
@@ -538,19 +555,33 @@ class _InstantMEWsFormState extends ConsumerState<InstantMEWsForm> {
       patientId = widget.patientId ?? '';
     }
 
-    InspectionNote newInspection = InspectionNote(patientId: patientId, auditorId: widget.auditorId, time: now);
+    final auditorId = widget.auditorId ?? '';
+    if (auditorId.isEmpty && !hasNoteId) {
+      throw Exception("Creating new note and mews failed: auditor id is null.");
+    }
+
+    InspectionNote newInspection = InspectionNote(patientId: patientId, auditorId: auditorId, time: now);
+
     String inspectionNotesID = '';
 
-    try {
-      // Get NoteID from response
-      Map<int, String> status = await MEWsService().addNewInspection(inspectionNote: newInspection);
-      ValidateService(context: context, status: status, showSuccessFlushbar: false).validate();
-      String response = status.values.first;
+    if (hasNoteId) {
+      inspectionNotesID = widget.noteID ?? '';
+      if (inspectionNotesID.isEmpty) {
+        throw Exception("Error: InspectionNotesID is null when hasNoteId is true.");
+      }
+    } else {
+      // If there is no note id, create a new inspection
+      try {
+        // Get NoteID from response
+        Map<int, String> status = await MEWsService().addNewInspection(inspectionNote: newInspection);
+        ValidateService(context: context, status: status, showSuccessFlushbar: false).validate();
+        String response = status.values.first;
 
-      Map<String, dynamic> decoded = jsonDecode(response);
-      inspectionNotesID = decoded['inspection_notes_id'];
-    } catch (e) {
-      return;
+        Map<String, dynamic> decoded = jsonDecode(response);
+        inspectionNotesID = decoded['inspection_notes_id'];
+      } catch (e) {
+        return;
+      }
     }
 
     String hr = heartRateController.text.trim();
@@ -566,6 +597,7 @@ class _InstantMEWsFormState extends ConsumerState<InstantMEWsForm> {
     bool proceed = await MewsInputValidator().validateInput(ctx: context, temp: temp, heartRate: hr);
 
     if (!proceed) {
+      debugPrint("MEWS Validator: User canceled");
       return;
     }
 
@@ -603,17 +635,20 @@ class _InstantMEWsFormState extends ConsumerState<InstantMEWsForm> {
       assessTime: DateTime.now(),
     );
 
+    notifier.toggleIsCalculating();
     Map<int, String> state = await MEWsService().addMEWs(inspectionNotesID, parameters);
     final navigator = Navigator.of(context);
     if (state.containsKey(200)) {
       if (mounted) {
         Navigator.pop(context);
         showResultDialog(MEWs: MEWs, noteID: inspectionNotesID, onPop: widget.onPop, navigator: navigator);
+        stopAlarmsIfHasRelatedAlarms(relatedAlarmStringIDs: widget.relatedAlarmStringIDs);
       }
 
       widget.onPop();
     } else {
       return;
     }
+    notifier.toggleIsCalculating();
   }
 }

@@ -12,7 +12,7 @@ class MewsFormController extends AutoDisposeNotifier<MewsFormState> {
     state = state.copyWith(selectedPatient: selectedPatient);
   }
 
-  void toggleCalculating() {
+  void toggleIsCalculating() {
     state = state.copyWith(isCalulating: !state.isCalculating);
   }
 }

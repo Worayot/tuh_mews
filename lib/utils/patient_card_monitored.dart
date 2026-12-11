@@ -307,7 +307,7 @@ class _MonitoredPatientCardState extends State<MonitoredPatientCard> {
                           showDialog(
                             context: context,
                             builder: (BuildContext context) {
-                              return InstantMEWsForm(patientId: patientId, auditorId: myUserID, onPop: widget.onPop);
+                              return MEWsForm(patientId: patientId, auditorId: myUserID, onPop: widget.onPop);
                             },
                           );
                         },

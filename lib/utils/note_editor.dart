@@ -77,7 +77,7 @@ class _NoteEditorState extends State<NoteEditor> {
                         child: ElevatedButton(
                           onPressed: () async {
                             try {
-                              await MEWsService().addNote(noteID: widget.noteID, note: Note(text: _noteController.text.trim(), auditorID: myUserID));
+                              await MEWsService().addNote(noteID: widget.noteID, note: Note(text: _noteController.text.trim(), auditorId: myUserID));
 
                               if (!context.mounted) return;
 

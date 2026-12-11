@@ -70,7 +70,7 @@ void showPatientDetails(BuildContext context, Patient patient) {
                           displayData(context, "bedNumber".tr(), patient.bedNumber),
                           displayData(context, "hn".tr(), patient.hospitalNumber),
                           displayData(context, "ward".tr(), patient.ward),
-                          SizedBox(height: screenHeight * 0.6, child: PatientReportWidget(tableHeight: screenHeight * 0.5, patientID: patient.patientId ?? '')),
+                          SizedBox(height: screenHeight * 0.6, child: PatientReportWidget(tableHeight: screenHeight * 0.5, patientId: patient.patientId ?? '')),
                         ],
                       ),
                     ),

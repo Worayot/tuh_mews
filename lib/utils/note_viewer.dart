@@ -19,7 +19,7 @@ class _NoteViewerState extends State<NoteViewer> {
   String authorID = "";
   String noteText = "";
   String mewsID = "";
-  String patientID = "";
+  String patientId = "";
 
   final TextEditingController _noteController = TextEditingController();
 
@@ -48,7 +48,7 @@ class _NoteViewerState extends State<NoteViewer> {
           time = DateFormat('HH:mm').format(noteDate); // Format time
           authorID = noteData['audit_by'];
           mewsID = noteData['mews_id'] ?? '';
-          patientID = noteData['patient_id'] ?? '';
+          patientId = noteData['patient_id'] ?? '';
           noteText = noteData['text'] ?? '-';
 
           // Set noteText to the TextField

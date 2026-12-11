@@ -7,9 +7,9 @@ import 'package:tuh_mews/utils/note_viewer.dart';
 
 class PatientReportTable extends StatefulWidget {
   final DateTime date;
-  final String patientID;
+  final String patientId;
 
-  const PatientReportTable({super.key, required this.date, required this.patientID});
+  const PatientReportTable({super.key, required this.date, required this.patientId});
 
   @override
   _PatientReportTableState createState() => _PatientReportTableState();
@@ -24,7 +24,7 @@ class _PatientReportTableState extends State<PatientReportTable> {
   @override
   void initState() {
     super.initState();
-    fetchPatientReport(widget.patientID);
+    fetchPatientReport(widget.patientId);
   }
 
   @override
@@ -32,7 +32,7 @@ class _PatientReportTableState extends State<PatientReportTable> {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.date != widget.date) {
-      fetchPatientReport(widget.patientID);
+      fetchPatientReport(widget.patientId);
     }
   }
 

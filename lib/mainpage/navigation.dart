@@ -1,4 +1,3 @@
-import 'package:draggable_float_widget/draggable_float_widget.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -8,7 +7,6 @@ import 'package:tuh_mews/mainpage/patient_related/export.dart';
 import 'package:tuh_mews/mainpage/patient_related/monitored_patient.dart';
 import 'package:tuh_mews/mainpage/settings/setting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tuh_mews/utils/global_mews_fab.dart';
 import 'package:tuh_mews/utils/navbar.dart';
 
 class NavigationPage extends ConsumerStatefulWidget {
@@ -47,33 +45,7 @@ class _NavigationPageState extends ConsumerState<NavigationPage> {
     double fontSize = 20;
 
     return Scaffold(
-      body: Stack(
-        children: [
-          _pages[_selectedIndex],
-          DraggableFloatWidget(
-            config: DraggableFloatWidgetBaseConfig(
-              isFullScreen: false,
-              appBarHeight: kToolbarHeight,
-
-              // Initial Position (Bottom-Right)
-              initPositionXInLeft: false, // false = Start on the right
-              initPositionYInTop: false, // false = Start at the bottom
-              // Distance from the bottom edge
-              initPositionYMarginBorder: 0,
-
-              // Boundaries from screen edges
-              borderRight: 8,
-              borderBottom: 8,
-              borderTop: 8,
-              borderLeft: 8,
-              // Visuals
-              animDuration: const Duration(milliseconds: 100),
-              debug: false,
-            ),
-            child: GlobalMewsFAB(userId: userId),
-          ),
-        ],
-      ),
+      body: Stack(children: [_pages[_selectedIndex]]),
       bottomNavigationBar: Container(
         color: const Color(0xff3362CC),
         child: SafeArea(

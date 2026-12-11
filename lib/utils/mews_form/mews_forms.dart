@@ -8,17 +8,16 @@ import 'package:tuh_mews/models/parameters.dart';
 import 'package:tuh_mews/results/result_screens.dart';
 import 'package:tuh_mews/services/alarm_services.dart';
 import 'package:tuh_mews/services/mews_services.dart';
-import 'package:tuh_mews/utils/warning_dialog.dart';
 
 class MEWsForms extends StatefulWidget {
-  final String patientID;
+  final String patientId;
   final String noteID;
   final VoidCallback onPop;
   final List<String> relatedAlarmStringIDs;
-  const MEWsForms({super.key, required this.patientID, required this.noteID, required this.onPop, required this.relatedAlarmStringIDs});
+  const MEWsForms({super.key, required this.patientId, required this.noteID, required this.onPop, required this.relatedAlarmStringIDs});
 
   @override
-  _MEWsFormsState createState() => _MEWsFormsState();
+  State<MEWsForms> createState() => _MEWsFormsState();
 }
 
 class _MEWsFormsState extends State<MEWsForms> {
@@ -467,7 +466,7 @@ class _MEWsFormsState extends State<MEWsForms> {
                           widget.onPop();
 
                           Parameters parameters = Parameters(
-                            patientId: widget.patientID,
+                            patientId: widget.patientId,
                             consciousness: conscious,
                             heartRate: hr,
                             urine: urine,

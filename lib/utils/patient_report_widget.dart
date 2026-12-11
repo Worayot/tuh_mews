@@ -5,9 +5,9 @@ import 'package:tuh_mews/utils/patient_report_table.dart';
 
 class PatientReportWidget extends StatefulWidget {
   final double tableHeight;
-  final String patientID;
+  final String patientId;
 
-  const PatientReportWidget({super.key, required this.tableHeight, required this.patientID});
+  const PatientReportWidget({super.key, required this.tableHeight, required this.patientId});
 
   @override
   _PatientReportWidgetState createState() => _PatientReportWidgetState();
@@ -39,7 +39,7 @@ class _PatientReportWidgetState extends State<PatientReportWidget> {
         const Gap(20),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
-          child: SizedBox(height: _tableHeight, child: PatientReportTable(date: selectedDate, patientID: widget.patientID)),
+          child: SizedBox(height: _tableHeight, child: PatientReportTable(date: selectedDate, patientId: widget.patientId)),
         ),
       ],
     );

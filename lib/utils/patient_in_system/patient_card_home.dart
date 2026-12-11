@@ -12,8 +12,8 @@ import 'package:tuh_mews/models/patient_user_link.dart';
 import 'package:tuh_mews/services/logout_service.dart';
 import 'package:tuh_mews/services/patient_services.dart';
 import 'package:tuh_mews/utils/action_button.dart';
-import 'package:tuh_mews/utils/edit_patient_form.dart';
 import 'package:tuh_mews/utils/flushbar.dart';
+import 'package:tuh_mews/utils/mews_form/mews_forms_instant.dart';
 import 'package:tuh_mews/utils/patient_details.dart';
 import 'package:tuh_mews/utils/patient_in_system/home_card_data.dart';
 import 'package:tuh_mews/utils/toggle_icon_button.dart';
@@ -31,7 +31,7 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
   bool enableToggleButton = true;
   StreamSubscription<List<String>>? _streamSubscription;
   List<String> _linkedPatient = [];
-  String userID = '';
+  String userId = '';
   bool isExpanded = false;
 
   Future<void> loadUID() async {
@@ -39,7 +39,7 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
 
     if (mounted) {
       setState(() {
-        userID = prefs.getString('nurseID') ?? "N/A";
+        userId = prefs.getString('nurseID') ?? "N/A";
       });
     }
   }
@@ -99,12 +99,12 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
     String bedNum = data.bedNum ?? '';
     String ward = data.ward ?? '';
     String mews = data.mews ?? '-';
-    String patientID = data.patientID ?? '';
+    String patientId = data.patientId ?? '';
 
     TimeOfDay? inspectionTime = data.inspectionTime;
     String formattedTime = inspectionTime != null ? '${inspectionTime.hour.toString().padLeft(2, '0')}:${inspectionTime.minute.toString().padLeft(2, '0')}' : '-';
 
-    final Patient patient = Patient(age: age, bedNumber: bedNum, fullname: fullname, gender: gender, ward: ward, hospitalNumber: hn, patientId: patientID);
+    final Patient patient = Patient(age: age, bedNumber: bedNum, fullname: fullname, gender: gender, ward: ward, hospitalNumber: hn, patientId: patientId);
 
     String nextTimeText = formattedTime == '-' ? "${"latestInspection".tr()} -" : "${"latestInspection".tr()} $formattedTime${"n".tr()}";
 
@@ -127,6 +127,7 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
                 child:
                     isExpanded
                         ? Container(
+                          padding: EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(color: const Color(0xff98B1E8), borderRadius: BorderRadius.circular(16)),
                           child: Column(
                             children: [
@@ -139,7 +140,21 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
                                   ),
                                 ),
                               ),
-                              PatientIndData(age: age, gender: gender.tr(), hn: hn, bedNum: bedNum, ward: ward, mews: mews, time: formattedTime),
+
+                              const Gap(8),
+
+                              PatientIndData(
+                                patientId: patientId,
+                                name: name,
+                                surname: surname,
+                                age: age,
+                                gender: gender,
+                                hn: hn,
+                                bedNum: bedNum,
+                                ward: ward,
+                                mews: mews,
+                                time: formattedTime,
+                              ),
                             ],
                           ),
                         )
@@ -215,7 +230,7 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
                               setState(() {
                                 enableToggleButton = false;
                               });
-                              PatientUserLink link = PatientUserLink(patientID: patientID, userID: userID);
+                              PatientUserLink link = PatientUserLink(patientId: patientId, userId: userId);
 
                               Map<int, String> status = await PatientService().takeIn(link: link);
                               int statusCode = status.keys.first;
@@ -243,7 +258,7 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
                               setState(() {
                                 enableToggleButton = false;
                               });
-                              bool takeOutState = await PatientService().takeOut(userId: userID, patientId: patientID);
+                              bool takeOutState = await PatientService().takeOut(userId: userId, patientId: patientId);
                               if (mounted) {
                                 if (takeOutState) {
                                 } else {
@@ -256,7 +271,7 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
                               });
                               EasyLoading.dismiss();
                             },
-                            buttonState: !_linkedPatient.contains(patientID),
+                            buttonState: !_linkedPatient.contains(patientId),
                           ),
                           const Gap(8),
                           buildActionButton(
@@ -269,25 +284,26 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
                             buttonSize: 40,
                           ),
                           const Gap(8),
-                          SizedBox(
-                            height: 40,
-                            child: OutlinedButton(
-                              onPressed: () {
-                                showDialog(
-                                  context: context,
-                                  builder: (BuildContext context) {
-                                    return EditPatientForm(patientId: patientID, name: name, surname: surname, age: age, gender: gender, hn: hn, bedNum: bedNum, ward: ward);
-                                  },
-                                );
-                              },
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                side: const BorderSide(color: Colors.white),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-                              ),
-                              child: Text("edit".tr(), style: const TextStyle(color: Color(0xff3362CC), fontSize: 16, fontWeight: FontWeight.bold)),
-                            ),
+                          buildActionButton(
+                            FontAwesomeIcons.calculator,
+                            () {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return InstantMEWsForm(
+                                    patientId: patientId,
+                                    auditorId: userId,
+                                    onPop: () async {
+                                      await Future.delayed(const Duration(milliseconds: 500));
+                                      if (mounted) setState(() {});
+                                    },
+                                  );
+                                },
+                              );
+                            },
+                            Colors.white,
+                            const Color(0xff3362CC),
+                            buttonSize: 40,
                           ),
                         ],
                       ),

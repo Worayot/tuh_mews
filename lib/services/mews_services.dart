@@ -104,7 +104,7 @@ class MEWsService {
         "cvp": "-",
         "heart_rate": "-",
         "mews": "-",
-        "patient_id": inspectionNote.patientID,
+        "patient_id": inspectionNote.patientId,
         "respiratory_rate": "-",
         "spo2": "-",
         "temperature": "-",

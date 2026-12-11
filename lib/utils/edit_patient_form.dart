@@ -5,7 +5,6 @@ import 'package:gap/gap.dart';
 import 'package:tuh_mews/models/patient.dart';
 import 'package:tuh_mews/services/logout_service.dart';
 import 'package:tuh_mews/services/patient_services.dart';
-import 'package:tuh_mews/func/pref/pref.dart';
 import 'package:tuh_mews/utils/flushbar.dart';
 import 'package:tuh_mews/utils/gender_dropdown.dart';
 import 'package:tuh_mews/utils/info_text_field.dart';
@@ -44,24 +43,12 @@ class _EditPatientFormState extends State<EditPatientForm> {
   late TextEditingController hnController;
   late TextEditingController bedNumController;
 
-  bool isAdmin = false;
-
   bool enableSaveButton = true;
 
   String? _selectedGender;
 
-  Future<bool> fetchIsAdmin() async {
-    String? role = await loadStringPreference('role');
-    return role == 'admin';
-  }
-
   @override
   void initState() {
-    fetchIsAdmin().then((value) {
-      setState(() {
-        isAdmin = value;
-      });
-    });
     super.initState();
 
     nameController = TextEditingController(text: widget.name);
@@ -71,7 +58,8 @@ class _EditPatientFormState extends State<EditPatientForm> {
     hnController = TextEditingController(text: widget.hn);
     bedNumController = TextEditingController(text: widget.bedNum);
 
-    _selectedGender = widget.gender; // Initialize gender dropdown
+    _selectedGender = widget.gender;
+    debugPrint("Gender: ${widget.gender}");
   }
 
   @override

@@ -14,8 +14,8 @@ void showTimeManager({
   required BuildContext context,
   required double screenWidth,
   required double screenHeight,
-  required String auditorID,
-  required String patientID,
+  required String auditorId,
+  required String patientId,
   required VoidCallback onPop,
   required String patientName,
   String? previousMews,
@@ -191,13 +191,13 @@ void showTimeManager({
 
                                           final tz.TZDateTime recordTime = notificationTime;
 
-                                          InspectionNote newInspection = InspectionNote(patientID: patientID, auditorID: auditorID, time: recordTime);
+                                          InspectionNote newInspection = InspectionNote(patientId: patientId, auditorId: auditorId, time: recordTime);
 
                                           try {
                                             Map<int, String> status = await MEWsService().addNewInspection(inspectionNote: newInspection);
 
                                             if (status.containsKey(200)) {
-                                              String stringToHash = patientID + recordTime.toString();
+                                              String stringToHash = patientId + recordTime.toString();
 
                                               int alarmId = StringTransformer().generateID(stringToHash);
 
@@ -206,7 +206,7 @@ void showTimeManager({
                                                 dateTime: notificationTime,
                                                 title: 'TUH MEWs',
                                                 body: '${'remindAssess'.tr()} "$patientName"',
-                                                patientID: patientID,
+                                                patientId: patientId,
                                                 sound: sound,
                                               );
 
@@ -215,7 +215,7 @@ void showTimeManager({
                                               if (diff.inMinutes > 5) {
                                                 final secondNotificationTime = notificationTime.subtract(const Duration(minutes: 5));
 
-                                                String secondStringToHash = patientID + secondNotificationTime.toString();
+                                                String secondStringToHash = patientId + secondNotificationTime.toString();
 
                                                 int secondAlarmId = StringTransformer().generateID(secondStringToHash);
 
@@ -224,7 +224,7 @@ void showTimeManager({
                                                   dateTime: secondNotificationTime,
                                                   title: 'TUH MEWs',
                                                   body: '${'remindAssess'.tr()} "$patientName"',
-                                                  patientID: patientID,
+                                                  patientId: patientId,
                                                   sound: sound,
                                                 );
                                               }

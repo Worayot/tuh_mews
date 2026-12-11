@@ -141,7 +141,7 @@ class _MonitoredPatientCardState extends State<MonitoredPatientCard> {
   @override
   Widget build(BuildContext context) {
     // Access data directly from the Model
-    String patientID = widget.patient.patientId;
+    String patientId = widget.patient.patientId;
     String myUserID = widget.patient.userId;
     String fullname = widget.patient.fullname;
 
@@ -215,7 +215,7 @@ class _MonitoredPatientCardState extends State<MonitoredPatientCard> {
 
                                                 // --- ROWS FOR THIS DATE ---
                                                 ...rows.map((row) {
-                                                  return AssessTableRowWidget(combinedData: row, myUserID: myUserID, patientID: patientID, onPop: widget.onPop);
+                                                  return AssessTableRowWidget(combinedData: row, myUserID: myUserID, patientId: patientId, onPop: widget.onPop);
                                                 }),
                                                 const SizedBox(height: 8), // Gap between groups
                                               ],
@@ -284,31 +284,31 @@ class _MonitoredPatientCardState extends State<MonitoredPatientCard> {
 
                       // Action Buttons
                       buildActionButton(
-                        FontAwesomeIcons.calculator,
-                        () {
-                          showDialog(
-                            context: context,
-                            builder: (BuildContext context) {
-                              return InstantMEWsForm(patientID: patientID, auditorID: myUserID, onPop: widget.onPop);
-                            },
-                          );
-                        },
-                        Colors.white,
-                        const Color(0xff3362CC),
-                      ),
-                      SizedBox(width: size.width * 0.017),
-                      buildActionButton(
                         FontAwesomeIcons.solidClock,
                         () {
                           showTimeManager(
                             context: context,
                             screenWidth: size.width,
                             screenHeight: size.height,
-                            auditorID: myUserID,
-                            patientID: patientID,
+                            auditorId: myUserID,
+                            patientId: patientId,
                             onPop: widget.onPop,
                             patientName: fullname,
                             previousMews: latestMews,
+                          );
+                        },
+                        Colors.white,
+                        const Color(0xff3362CC),
+                      ),
+                      const Gap(8),
+                      buildActionButton(
+                        FontAwesomeIcons.calculator,
+                        () {
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return InstantMEWsForm(patientId: patientId, auditorId: myUserID, onPop: widget.onPop);
+                            },
                           );
                         },
                         Colors.white,

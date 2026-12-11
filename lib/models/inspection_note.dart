@@ -2,22 +2,22 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class InspectionNote {
-  final String patientID;
-  final String auditorID;
+  final String patientId;
+  final String auditorId;
   final DateTime time;
 
-  InspectionNote({required this.patientID, required this.auditorID, required this.time});
+  InspectionNote({required this.patientId, required this.auditorId, required this.time});
 
   // Convert JSON to InspectionNote (No change needed)
   factory InspectionNote.fromJson(Map<String, dynamic> json) {
-    return InspectionNote(patientID: json['patient_id'], auditorID: json['audit_by'], time: _convertToLocalTimezone(json['time']));
+    return InspectionNote(patientId: json['patient_id'], auditorId: json['audit_by'], time: _convertToLocalTimezone(json['time']));
   }
 
   // Convert InspectionNote to JSON for Firestore
   Map<String, dynamic> toJson() {
     return {
-      'patient_id': patientID,
-      'audit_by': auditorID,
+      'patient_id': patientId,
+      'audit_by': auditorId,
       'time': time, // <-- Save the DateTime object directly
     };
   }

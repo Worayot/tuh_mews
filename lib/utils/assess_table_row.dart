@@ -9,10 +9,10 @@ import 'package:tuh_mews/utils/show_datetime.dart';
 class AssessTableRowWidget extends StatelessWidget {
   final Map<String, dynamic> combinedData;
   final String myUserID;
-  final String patientID;
+  final String patientId;
   final VoidCallback onPop;
 
-  const AssessTableRowWidget({super.key, required this.combinedData, required this.myUserID, required this.patientID, required this.onPop});
+  const AssessTableRowWidget({super.key, required this.combinedData, required this.myUserID, required this.patientId, required this.onPop});
 
   @override
   Widget build(BuildContext context) {
@@ -21,12 +21,12 @@ class AssessTableRowWidget extends StatelessWidget {
     final fullTime = combinedData['time'];
     // final String time = combinedData['formatted_time'];
     final dynamic MEWs = combinedData['mews'];
-    // final String auditorID = combinedData['auditor'];
+    // final String auditorId = combinedData['auditor'];
     final bool isAssessed = combinedData['is_assessed'];
     // final String mewsID = combinedData['mews_id'];
     final String noteID = combinedData['note_id'];
     final String note = combinedData['note'];
-    // final String auditorID = combinedData['auditor'];
+    // final String auditorId = combinedData['auditor'];
     final Size size = MediaQuery.of(context).size;
     final double screenWidth = size.width;
     final double screenHeight = size.height;
@@ -66,7 +66,7 @@ class AssessTableRowWidget extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                       shadows: [
                         Shadow(
-                          color: Colors.black.withOpacity(0.25), // Shadow color with opacity
+                          color: Colors.black.withValues(alpha: 0.25), // Shadow color with opacity
                           offset: const Offset(0.4, 0.4), // Horizontal and vertical offset
                           blurRadius: 0.5, // Blur radius
                         ),
@@ -83,11 +83,11 @@ class AssessTableRowWidget extends StatelessWidget {
             height: screenHeight * 0.033,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                foregroundColor: isButtonEnabled ? const Color(0xff3362CC) : Colors.black.withOpacity(0.5), // Text color
+                foregroundColor: isButtonEnabled ? const Color(0xff3362CC) : Colors.black.withValues(alpha: 0.5), // Text color
                 backgroundColor: isButtonEnabled ? const Color(0xffE0EAFF) : Color(0xffF4F4F4), // Background color
                 shadowColor: Colors.transparent, // Removes shadow
                 side: BorderSide(
-                  color: isButtonEnabled ? Color(0xff3362CC) : Colors.black.withOpacity(0.5), // Border color
+                  color: isButtonEnabled ? Color(0xff3362CC) : Colors.black.withValues(alpha: 0.5), // Border color
                   width: 1,
                 ),
                 shape: RoundedRectangleBorder(
@@ -98,13 +98,13 @@ class AssessTableRowWidget extends StatelessWidget {
               onPressed:
                   isButtonEnabled
                       ? () {
-                        String stringToHash = '$patientID$fullTime.000';
-                        String secondStringToHash = '$patientID$newTime.000';
+                        String stringToHash = '$patientId$fullTime.000';
+                        String secondStringToHash = '$patientId$newTime.000';
 
                         showDialog(
                           context: context,
                           builder: (BuildContext context) {
-                            return MEWsForms(patientID: patientID, noteID: noteID, onPop: onPop, relatedAlarmStringIDs: [stringToHash, secondStringToHash]);
+                            return MEWsForms(patientId: patientId, noteID: noteID, onPop: onPop, relatedAlarmStringIDs: [stringToHash, secondStringToHash]);
                           },
                         );
                       }
@@ -142,7 +142,7 @@ class AssessTableRowWidget extends StatelessWidget {
                           color: Colors.black,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          shadows: [Shadow(color: Colors.black.withOpacity(0.25), offset: Offset(0.8, 0.8), blurRadius: 1)],
+                          shadows: [Shadow(color: Colors.black.withValues(alpha: 0.25), offset: Offset(0.8, 0.8), blurRadius: 1)],
                         ),
                       ),
                       Text(
@@ -151,7 +151,7 @@ class AssessTableRowWidget extends StatelessWidget {
                           color: NursingComponent.getColor(MEWs),
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          shadows: [Shadow(color: Colors.black.withOpacity(0.5), offset: Offset(0.4, 0.4), blurRadius: 2)],
+                          shadows: [Shadow(color: Colors.black.withValues(alpha: 0.5), offset: Offset(0.4, 0.4), blurRadius: 2)],
                         ),
                       ),
                     ],

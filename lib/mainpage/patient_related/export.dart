@@ -144,8 +144,8 @@ class _ExportPageState extends ConsumerState<ExportPage> {
 
   Widget buildPatientCards() {
     // Build the ListView for the patient list
-    return ListView.builder(
-      // separatorBuilder: (context, index) => const Gap(8),
+    return ListView.separated(
+      separatorBuilder: (context, index) => const Gap(4),
       padding: EdgeInsets.zero,
       itemCount: _filteredPatients.length,
       itemBuilder: (context, index) {
@@ -170,17 +170,14 @@ class _ExportPageState extends ConsumerState<ExportPage> {
         resizeToAvoidBottomInset: false,
         body: SafeArea(
           bottom: true,
-          child: Column(
-            children: [
-              const Gap(28),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Align(alignment: Alignment.topLeft, child: Text("exportData".tr(), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18))),
-              ),
-              const Gap(8),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Row(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              children: [
+                const Gap(28),
+                Align(alignment: Alignment.topLeft, child: Text("exportData".tr(), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18))),
+                const Gap(8),
+                Row(
                   children: [
                     Expanded(
                       child: TextField(
@@ -244,80 +241,80 @@ class _ExportPageState extends ConsumerState<ExportPage> {
                     ),
                   ],
                 ),
-              ),
-              const Gap(8),
-              Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: buildPatientCards())),
-              const Gap(8),
-              Padding(
-                padding: const EdgeInsets.only(right: 16.0, bottom: 8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    InkWell(
-                      onTap: () {
-                        resetPatientFilter(ref: ref);
-                      },
-                      child: Text(
-                        'resetFilters'.tr(),
-                        style: TextStyle(
-                          color: Colors.red, // Set text color to red
-                          decoration: TextDecoration.underline, // Add underline
-                          decorationColor: Colors.red, // Set underline color to red
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                const Gap(8),
+                Expanded(child: buildPatientCards()),
+                const Gap(8),
+                Padding(
+                  padding: const EdgeInsets.only(right: 16.0, bottom: 8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          resetPatientFilter(ref: ref);
+                        },
+                        child: Text(
+                          'resetFilters'.tr(),
+                          style: TextStyle(
+                            color: Colors.red, // Set text color to red
+                            decoration: TextDecoration.underline, // Add underline
+                            decorationColor: Colors.red, // Set underline color to red
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
                         ),
                       ),
-                    ),
-                    SizedBox(width: size.width * 0.035),
-                    Builder(
-                      builder: (buttonContext) {
-                        return GestureDetector(
-                          onTap:
-                              enableButton & _filteredPatients.isNotEmpty
-                                  ? () async {
-                                    FocusScope.of(context).unfocus();
+                      SizedBox(width: size.width * 0.035),
+                      Builder(
+                        builder: (buttonContext) {
+                          return GestureDetector(
+                            onTap:
+                                enableButton & _filteredPatients.isNotEmpty
+                                    ? () async {
+                                      FocusScope.of(context).unfocus();
 
-                                    setState(() {
-                                      enableButton = false;
-                                    });
-                                    try {
-                                      bool result = await showWarningDialog(context);
-                                      if (result && mounted) {
-                                        await _exportAll(buttonContext);
-                                      }
-                                    } catch (e) {
-                                      if (mounted) {
-                                        FlushbarService.showErrorMessage(context: context, message: 'An unexpected error occurred: $e');
-                                      }
-                                    } finally {
-                                      if (mounted) {
-                                        setState(() {
-                                          enableButton = true;
-                                        });
+                                      setState(() {
+                                        enableButton = false;
+                                      });
+                                      try {
+                                        bool result = await showWarningDialog(context);
+                                        if (result && mounted) {
+                                          await _exportAll(buttonContext);
+                                        }
+                                      } catch (e) {
+                                        if (mounted) {
+                                          FlushbarService.showErrorMessage(context: context, message: 'An unexpected error occurred: $e');
+                                        }
+                                      } finally {
+                                        if (mounted) {
+                                          setState(() {
+                                            enableButton = true;
+                                          });
+                                        }
                                       }
                                     }
-                                  }
-                                  : () {},
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            height: 40,
-                            decoration: BoxDecoration(color: _filteredPatients.isNotEmpty ? const Color(0xff407BFF) : Colors.black26, borderRadius: BorderRadius.circular(8)),
-                            child: Center(
-                              child: Text(
-                                '${'downloadAllDisplayed'.tr()} (${_filteredPatients.length})',
-                                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 2,
+                                    : () {},
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              height: 40,
+                              decoration: BoxDecoration(color: _filteredPatients.isNotEmpty ? const Color(0xff407BFF) : Colors.black26, borderRadius: BorderRadius.circular(8)),
+                              child: Center(
+                                child: Text(
+                                  '${'downloadAllDisplayed'.tr()} (${_filteredPatients.length})',
+                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 2,
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

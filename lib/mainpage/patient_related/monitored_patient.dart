@@ -1,6 +1,6 @@
-// ignore_for_file: library_private_types_in_public_api
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:gap/gap.dart';
 import 'package:tuh_mews/models/monitored_patient/card_model.dart';
 import 'package:tuh_mews/services/patient_services.dart';
@@ -12,7 +12,7 @@ class PatientPage extends StatefulWidget {
   const PatientPage({super.key});
 
   @override
-  _PatientPageState createState() => _PatientPageState();
+  State<PatientPage> createState() => _PatientPageState();
 }
 
 class _PatientPageState extends State<PatientPage> {
@@ -52,7 +52,6 @@ class _PatientPageState extends State<PatientPage> {
               FittedBox(fit: BoxFit.scaleDown, child: Text("patientInMonitoring".tr(), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18), textAlign: TextAlign.left)),
               const Gap(8),
               Expanded(
-                // Update Type: Now listens for List<PatientModel>
                 child: StreamBuilder<List<PatientModel>>(
                   stream: FirebasePatientService().fetchMonitoredPatients(myUserId),
                   builder: (context, snapshot) {
@@ -67,12 +66,9 @@ class _PatientPageState extends State<PatientPage> {
 
                       patients.sort((a, b) => a.fullname.compareTo(b.fullname));
 
-                      // debugPrint(patients.toString());
-
                       return ListView.builder(
+                        scrollCacheExtent: ScrollCacheExtent.pixels(1000),
                         itemCount: patients.length,
-                        // Add cacheExtent to improve scroll smoothness
-                        cacheExtent: 1000,
                         itemBuilder: (context, index) {
                           return MonitoredPatientCard(patient: patients[index], onPop: refreshData);
                         },

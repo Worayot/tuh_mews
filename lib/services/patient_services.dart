@@ -238,7 +238,7 @@ class PatientService {
     try {
       FirebaseFirestore firestore = FirebaseFirestore.instance;
 
-      final docId = '${link.userID}_${link.patientID}';
+      final docId = '${link.userId}_${link.patientId}';
 
       await firestore.collection('patient_user_links').doc(docId).set(link.toJson());
 

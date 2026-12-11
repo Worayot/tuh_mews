@@ -14,7 +14,7 @@ class PatientCardExport extends StatefulWidget {
   const PatientCardExport({super.key, required this.patient});
 
   @override
-  _PatientCardExportState createState() => _PatientCardExportState();
+  State<PatientCardExport> createState() => _PatientCardExportState();
 }
 
 class _PatientCardExportState extends State<PatientCardExport> {
@@ -45,7 +45,6 @@ class _PatientCardExportState extends State<PatientCardExport> {
           elevation: 0,
           color: const Color(0xffE0EAFF),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          margin: const EdgeInsets.symmetric(vertical: 8),
           child: Stack(
             children: [
               Positioned(

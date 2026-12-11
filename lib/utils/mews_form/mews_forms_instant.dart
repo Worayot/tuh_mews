@@ -14,15 +14,16 @@ import 'package:tuh_mews/results/result_screens.dart';
 import 'package:tuh_mews/services/mews_services.dart';
 import 'package:tuh_mews/services/validate_service.dart';
 import 'package:tuh_mews/utils/mews_form/model/mews_form_state.dart';
+import 'package:tuh_mews/utils/mews_form/state/mews_form_controller.dart';
 import 'package:tuh_mews/utils/mews_form/state/mews_form_provider.dart';
 
 class InstantMEWsForm extends ConsumerStatefulWidget {
-  final String? patientID;
-  final String auditorID;
+  final String? patientId;
+  final String auditorId;
   final VoidCallback onPop;
   final bool showPatientSelector;
 
-  const InstantMEWsForm({super.key, this.patientID, required this.auditorID, required this.onPop, this.showPatientSelector = false});
+  const InstantMEWsForm({super.key, this.patientId, required this.auditorId, required this.onPop, this.showPatientSelector = false});
 
   @override
   // ignore: library_private_types_in_public_api
@@ -46,9 +47,9 @@ class _InstantMEWsFormState extends ConsumerState<InstantMEWsForm> {
   void initState() {
     super.initState();
 
-    if (!widget.showPatientSelector && widget.patientID != null) {
+    if (!widget.showPatientSelector && widget.patientId != null) {
       Future.microtask(() {
-        ref.read(mewsFormProvider.notifier).setPatient(PatientIdName(id: widget.patientID!, name: ''));
+        ref.read(mewsFormProvider.notifier).setPatient(PatientIdName(id: widget.patientId!, name: ''));
       });
     }
   }
@@ -70,17 +71,18 @@ class _InstantMEWsFormState extends ConsumerState<InstantMEWsForm> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(mewsFormProvider);
+    final notifier = ref.read(mewsFormProvider.notifier);
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
       },
-      child: _showMEWsForms(context, state),
+      child: _showMEWsForms(context, state, notifier),
     );
   }
 
-  Widget _showMEWsForms(BuildContext context, MewsFormState state) {
+  Widget _showMEWsForms(BuildContext context, MewsFormState state, MewsFormController notifier) {
     bool showPatientSelector = widget.showPatientSelector;
-    bool enableButton = state.selectedPatient != null;
+    bool enableButton = state.selectedPatient != null && !state.isCalculating;
     final patientsAsync = ref.watch(patientListProvider);
 
     return AnimatedPadding(
@@ -488,7 +490,9 @@ class _InstantMEWsFormState extends ConsumerState<InstantMEWsForm> {
                         onPressed:
                             enableButton
                                 ? () async {
+                                  notifier.toggleCalculating();
                                   createNoteAndMews(showPatientSelector);
+                                  notifier.toggleCalculating();
                                 }
                                 : () {},
                         child: Text('calculate'.tr(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
@@ -528,13 +532,13 @@ class _InstantMEWsFormState extends ConsumerState<InstantMEWsForm> {
       if (pin == null) return;
       patientId = pin.id;
     } else {
-      if (widget.patientID == null) {
+      if (widget.patientId == null) {
         return;
       }
-      patientId = widget.patientID ?? '';
+      patientId = widget.patientId ?? '';
     }
 
-    InspectionNote newInspection = InspectionNote(patientID: patientId, auditorID: widget.auditorID, time: now);
+    InspectionNote newInspection = InspectionNote(patientId: patientId, auditorId: widget.auditorId, time: now);
     String inspectionNotesID = '';
 
     try {
@@ -585,7 +589,7 @@ class _InstantMEWsFormState extends ConsumerState<InstantMEWsForm> {
     );
 
     Parameters parameters = Parameters(
-      patientId: widget.patientID ?? '',
+      patientId: widget.patientId ?? '',
       consciousness: conscious,
       heartRate: hr,
       urine: urine,

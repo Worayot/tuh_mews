@@ -1,17 +1,14 @@
 class PatientUserLink {
-  final String patientID;
-  final String userID;
+  final String patientId;
+  final String userId;
 
-  PatientUserLink({required this.patientID, required this.userID});
+  PatientUserLink({required this.patientId, required this.userId});
 
   factory PatientUserLink.fromJson(Map<String, dynamic> json) {
-    return PatientUserLink(
-      patientID: json['patient_id'],
-      userID: json['user_id'],
-    );
+    return PatientUserLink(patientId: json['patient_id'], userId: json['user_id']);
   }
 
   Map<String, dynamic> toJson() {
-    return {'patient_id': patientID, 'user_id': userID};
+    return {'patient_id': patientId, 'user_id': userId};
   }
 }

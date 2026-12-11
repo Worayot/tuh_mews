@@ -293,7 +293,7 @@ class _PatientInSystemState extends ConsumerState<PatientInSystem> {
                               bedNum: data['bed_number']?.toString(),
                               ward: data['ward']?.toString(),
                               mews: data['MEWs']?.toString(),
-                              patientID: data['patient_id'] as String?,
+                              patientId: data['patient_id'] as String?,
                               createdAt: createdAt,
                               inspectionTime: inspectionTime,
                             ),

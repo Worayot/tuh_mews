@@ -245,7 +245,7 @@ class _ExportPageState extends ConsumerState<ExportPage> {
                 Expanded(child: buildPatientCards()),
                 const Gap(8),
                 Padding(
-                  padding: const EdgeInsets.only(right: 16.0, bottom: 8.0),
+                  padding: const EdgeInsets.only(bottom: 8.0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
@@ -264,7 +264,7 @@ class _ExportPageState extends ConsumerState<ExportPage> {
                           ),
                         ),
                       ),
-                      SizedBox(width: size.width * 0.035),
+                      const Gap(16),
                       Builder(
                         builder: (buttonContext) {
                           return GestureDetector(

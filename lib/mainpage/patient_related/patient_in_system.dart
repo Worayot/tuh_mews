@@ -34,7 +34,7 @@ class _PatientInSystemState extends ConsumerState<PatientInSystem> {
     });
   }
 
-  late Stream<List<Map<String, dynamic>>> _patientsStream;
+  late final Stream<List<Map<String, dynamic>>> _patientsStream;
 
   bool isLoading = true;
   final TextEditingController _searchController = TextEditingController();
@@ -50,6 +50,7 @@ class _PatientInSystemState extends ConsumerState<PatientInSystem> {
     super.initState();
 
     _patientsStream = getPatientsStream();
+
     _searchController.addListener(() {
       setState(() {
         _searchQuery = _searchController.text.toLowerCase();

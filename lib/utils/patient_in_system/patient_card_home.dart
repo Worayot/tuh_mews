@@ -159,9 +159,6 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
                                 ward: ward,
                                 mews: mews,
                                 time: formattedTime,
-                                callback: () async {
-                                  widget.onPatientDataChanged();
-                                },
                               ),
                             ],
                           ),

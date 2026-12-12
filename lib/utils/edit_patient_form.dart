@@ -19,7 +19,6 @@ class EditPatientForm extends StatefulWidget {
   final String hn;
   final String bedNum;
   final String ward;
-  final VoidCallback callback;
 
   const EditPatientForm({
     super.key,
@@ -31,7 +30,6 @@ class EditPatientForm extends StatefulWidget {
     required this.hn,
     required this.bedNum,
     required this.ward,
-    required this.callback,
   });
 
   @override
@@ -278,8 +276,6 @@ class _EditPatientFormState extends State<EditPatientForm> {
                               String deleteStatusMessage = '$deleteStatusCode ${deleteStatus.values.first}';
 
                               if ((deleteStatusCode == 200) && mounted) {
-                                widget.callback();
-
                                 Navigator.pop(context);
                                 FlushbarService.showSuccessMessage(context: context, message: "${"successfullyDeletedPatientData".tr()}\n ${widget.name} ${widget.surname}");
                               } else if (deleteStatusCode == 401) {

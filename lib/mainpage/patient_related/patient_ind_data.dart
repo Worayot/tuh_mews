@@ -16,7 +16,6 @@ class PatientIndData extends StatefulWidget {
   final String ward;
   final String mews;
   final String time;
-  final VoidCallback callback;
 
   const PatientIndData({
     super.key,
@@ -30,7 +29,6 @@ class PatientIndData extends StatefulWidget {
     required this.ward,
     required this.time,
     required this.mews,
-    required this.callback,
   });
 
   @override
@@ -111,7 +109,7 @@ class _PatientIndDataState extends State<PatientIndData> {
         showDialog(
           context: context,
           builder: (BuildContext context) {
-            return EditPatientForm(patientId: patientId, name: name, surname: surname, age: age, gender: gender, hn: hn, bedNum: bedNum, ward: ward, callback: widget.callback);
+            return EditPatientForm(patientId: patientId, name: name, surname: surname, age: age, gender: gender, hn: hn, bedNum: bedNum, ward: ward);
           },
         );
       },

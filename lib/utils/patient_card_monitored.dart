@@ -8,7 +8,7 @@ import 'package:tuh_mews/services/timer_service.dart';
 import 'package:tuh_mews/utils/action_button.dart';
 import 'package:tuh_mews/utils/circle_with_num.dart';
 import 'package:tuh_mews/utils/assess_table_row.dart';
-import 'package:tuh_mews/utils/mews_form/mews_forms_instant.dart';
+import 'package:tuh_mews/utils/mews_form/mews_forms.dart';
 import 'package:tuh_mews/utils/time_manager.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -215,7 +215,13 @@ class _MonitoredPatientCardState extends State<MonitoredPatientCard> {
 
                                                 // --- ROWS FOR THIS DATE ---
                                                 ...rows.map((row) {
-                                                  return AssessTableRowWidget(combinedData: row, myUserID: myUserID, patientId: patientId, onPop: widget.onPop);
+                                                  return AssessTableRowWidget(
+                                                    combinedData: row,
+                                                    myUserID: myUserID,
+                                                    patientId: patientId,
+                                                    onPop: widget.onPop,
+                                                    relatedAlarmIds: [],
+                                                  );
                                                 }),
                                                 const SizedBox(height: 8), // Gap between groups
                                               ],
@@ -295,6 +301,7 @@ class _MonitoredPatientCardState extends State<MonitoredPatientCard> {
                             onPop: widget.onPop,
                             patientName: fullname,
                             previousMews: latestMews,
+                            onAlarmsScheduled: (i) {},
                           );
                         },
                         Colors.white,

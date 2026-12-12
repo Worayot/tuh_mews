@@ -193,7 +193,15 @@ class AlarmService {
   // SET ALARM
   // =========================
 
-  Future<void> setAlarm({required int id, required DateTime dateTime, required String title, required String body, String? patientId, String sound = 'alarm'}) async {
+  Future<void> setAlarm({
+    required int id,
+    required DateTime dateTime,
+    required String title,
+    required String body,
+    String? patientId,
+    String sound = 'alarm',
+    String? alarmIdentifier,
+  }) async {
     debugPrint("setAlarm called for sound: $sound");
 
     if (!_isRestoring) {
@@ -247,7 +255,7 @@ class AlarmService {
 
     debugPrint("Alarm scheduled successfully: ID=$id sound=$sound");
 
-    await saveAlarmToPrefs(id, dateTime, title, body, sound, patientId);
+    await saveAlarmToPrefs(id: id, dateTime: dateTime, title: title, body: body, sound: sound, patientId: patientId, alarmIdentifier: alarmIdentifier);
   }
 
   // =========================
@@ -314,14 +322,24 @@ class AlarmService {
   // SAVE ALARM
   // =========================
 
-  Future<void> saveAlarmToPrefs(int id, DateTime dateTime, String title, String body, String sound, String? patientId) async {
+  Future<void> saveAlarmToPrefs({
+    required int id,
+    required DateTime dateTime,
+    String? alarmIdentifier,
+    required String title,
+    required String body,
+    required String sound,
+    String? patientId,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
 
     List<String> savedAlarms = prefs.getStringList('scheduled_alarms') ?? [];
 
     savedAlarms.removeWhere((item) => jsonDecode(item)['id'] == id);
 
-    savedAlarms.add(jsonEncode({'id': id, 'patientId': patientId, 'dateTime': dateTime.toIso8601String(), 'title': title, 'body': body, 'sound': sound}));
+    savedAlarms.add(
+      jsonEncode({'id': id, 'patientId': patientId, 'alarmIdentifier': alarmIdentifier, 'dateTime': dateTime.toIso8601String(), 'title': title, 'body': body, 'sound': sound}),
+    );
 
     await prefs.setStringList('scheduled_alarms', savedAlarms);
   }
@@ -430,5 +448,34 @@ class AlarmService {
     await prefs.setStringList('scheduled_alarms', remainingAlarms);
 
     debugPrint("All alarms for patient $patientId removed.");
+  }
+
+  Future<void> cancelAlarmsByIds({required List<String> alarmIdentifiers}) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final savedAlarms = prefs.getStringList('scheduled_alarms') ?? [];
+
+    final idsToCancel = <int>{};
+
+    for (final item in savedAlarms) {
+      final data = jsonDecode(item);
+
+      if (alarmIdentifiers.contains(data['alarmIdentifier'])) {
+        idsToCancel.add(data['id'] as int);
+      }
+    }
+
+    for (final id in idsToCancel) {
+      await _notifications.cancel(id: id);
+      debugPrint('Cancelled actual notification ID: $id');
+    }
+
+    final remaining =
+        savedAlarms.where((item) {
+          final data = jsonDecode(item);
+          return !idsToCancel.contains(data['id']);
+        }).toList();
+
+    await prefs.setStringList('scheduled_alarms', remaining);
   }
 }

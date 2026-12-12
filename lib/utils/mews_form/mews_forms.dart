@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tuh_mews/func/calculate_mews.dart';
 import 'package:tuh_mews/func/mews_input_validator.dart';
-import 'package:tuh_mews/func/string_transformer.dart';
 import 'package:tuh_mews/models/inspection_note.dart';
 import 'package:tuh_mews/models/parameters.dart';
 import 'package:tuh_mews/models/patient_id_name.dart';
@@ -26,9 +25,9 @@ class MEWsForm extends ConsumerStatefulWidget {
   final bool showPatientSelector;
 
   final String? noteID;
-  final List<String>? relatedAlarmStringIDs;
+  final List<int>? relatedAlarmIds;
 
-  const MEWsForm({super.key, this.patientId, this.auditorId, required this.onPop, this.showPatientSelector = false, this.noteID, this.relatedAlarmStringIDs});
+  const MEWsForm({super.key, this.patientId, this.auditorId, required this.onPop, this.showPatientSelector = false, this.noteID, this.relatedAlarmIds});
 
   @override
   ConsumerState<MEWsForm> createState() => _MEWsFormState();
@@ -529,12 +528,12 @@ class _MEWsFormState extends ConsumerState<MEWsForm> {
     );
   }
 
-  void stopAlarmsIfHasRelatedAlarms({List<String>? relatedAlarmStringIDs}) {
-    if (relatedAlarmStringIDs == null) return;
+  void stopAlarmsIfHasRelatedAlarms({List<int>? relatedAlarmIds}) {
+    if (relatedAlarmIds == null) return;
 
-    for (String alarmStringID in relatedAlarmStringIDs) {
-      int alarmID = StringTransformer().generateID(alarmStringID);
-      AlarmService().stopAlarm(alarmID);
+    debugPrint("stopAlarmsIfHasRelatedAlarms function: relatedAlarmIds=$relatedAlarmIds");
+    for (final alarmId in relatedAlarmIds) {
+      AlarmService().stopAlarm(alarmId);
     }
   }
 
@@ -642,7 +641,7 @@ class _MEWsFormState extends ConsumerState<MEWsForm> {
       if (mounted) {
         Navigator.pop(context);
         showResultDialog(MEWs: MEWs, noteID: inspectionNotesID, onPop: widget.onPop, navigator: navigator);
-        stopAlarmsIfHasRelatedAlarms(relatedAlarmStringIDs: widget.relatedAlarmStringIDs);
+        stopAlarmsIfHasRelatedAlarms(relatedAlarmIds: widget.relatedAlarmIds);
       }
 
       widget.onPop();

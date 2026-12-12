@@ -1,18 +1,21 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:tuh_mews/func/string_transformer.dart';
 import 'package:tuh_mews/models/nursing_component.dart';
-import 'package:tuh_mews/utils/mews_form/mews_forms_instant.dart';
+import 'package:tuh_mews/utils/mews_form/mews_forms.dart';
 import 'package:tuh_mews/utils/note_editor.dart';
 import 'package:tuh_mews/utils/nursing.dart';
 import 'package:tuh_mews/utils/show_datetime.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 class AssessTableRowWidget extends StatelessWidget {
   final Map<String, dynamic> combinedData;
   final String myUserID;
   final String patientId;
   final VoidCallback onPop;
+  final List<int> relatedAlarmIds;
 
-  const AssessTableRowWidget({super.key, required this.combinedData, required this.myUserID, required this.patientId, required this.onPop});
+  const AssessTableRowWidget({super.key, required this.combinedData, required this.myUserID, required this.patientId, required this.onPop, required this.relatedAlarmIds});
 
   @override
   Widget build(BuildContext context) {
@@ -31,12 +34,17 @@ class AssessTableRowWidget extends StatelessWidget {
     final double screenWidth = size.width;
     final double screenHeight = size.height;
 
-    DateFormat formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
-    DateTime parsedTime = formatter.parse(fullTime);
-    String noMs = formatter.format(parsedTime);
+    final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
-    DateTime fiveMinutesBefore = parsedTime.subtract(const Duration(minutes: 5));
-    String newTime = formatter.format(fiveMinutesBefore);
+    final parsedDate = formatter.parse(fullTime);
+
+    final bangkokTimezone = tz.getLocation('Asia/Bangkok');
+
+    final tz.TZDateTime parsedTime = tz.TZDateTime(bangkokTimezone, parsedDate.year, parsedDate.month, parsedDate.day, parsedDate.hour, parsedDate.minute, parsedDate.second);
+
+    final String noMs = formatter.format(parsedTime);
+
+    final fiveMinutesBefore = parsedTime.subtract(const Duration(minutes: 5));
 
     final bool isButtonEnabled = !isAssessed;
 
@@ -93,31 +101,25 @@ class AssessTableRowWidget extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4), // Rounded corners
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
               ),
               onPressed:
                   isButtonEnabled
                       ? () {
-                        String stringToHash = '$patientId$fullTime.000';
-                        String secondStringToHash = '$patientId$newTime.000';
+                        final transformer = StringTransformer();
+
+                        final firstAlarmId = transformer.generateAlarmId(patientId, parsedTime);
+                        final secondAlarmId = transformer.generateAlarmId(patientId, fiveMinutesBefore);
 
                         showDialog(
                           context: context,
                           builder: (BuildContext context) {
-                            return MEWsForm(patientId: patientId, noteID: noteID, onPop: onPop, relatedAlarmStringIDs: [stringToHash, secondStringToHash]);
+                            return MEWsForm(patientId: patientId, noteID: noteID, onPop: onPop, relatedAlarmIds: [firstAlarmId, secondAlarmId]);
                           },
                         );
                       }
                       : () {},
-              child: Text(
-                isButtonEnabled ? "assessScore".tr() : "assessed".tr(),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  // fontSize: screenWidth * 0.035,
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+
+              child: Text(isButtonEnabled ? "assessScore".tr() : "assessed".tr(), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
             ),
           ),
 

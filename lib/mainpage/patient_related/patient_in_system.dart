@@ -19,7 +19,7 @@ class PatientInSystem extends ConsumerStatefulWidget {
   const PatientInSystem({super.key});
 
   @override
-  _PatientInSystemState createState() => _PatientInSystemState();
+  ConsumerState<PatientInSystem> createState() => _PatientInSystemState();
 }
 
 class _PatientInSystemState extends ConsumerState<PatientInSystem> {

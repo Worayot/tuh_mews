@@ -17,6 +17,7 @@ void showTimeManager({
   required String auditorId,
   required String patientId,
   required VoidCallback onPop,
+  required ValueChanged<List<int>> onAlarmsScheduled,
   required String patientName,
   String? previousMews,
 }) {
@@ -197,9 +198,12 @@ void showTimeManager({
                                             Map<int, String> status = await MEWsService().addNewInspection(inspectionNote: newInspection);
 
                                             if (status.containsKey(200)) {
-                                              String stringToHash = patientId + recordTime.toString();
+                                              // Keep the actual IDs generated for these alarms.
+                                              final relatedAlarmIds = <int>[];
 
-                                              int alarmId = StringTransformer().generateID(stringToHash);
+                                              // First alarm
+                                              final alarmId = StringTransformer().generateAlarmId(patientId, recordTime);
+                                              debugPrint('SCHEDULE ID: $alarmId');
 
                                               await AlarmService().setAlarm(
                                                 id: alarmId,
@@ -210,14 +214,15 @@ void showTimeManager({
                                                 sound: sound,
                                               );
 
+                                              relatedAlarmIds.add(alarmId);
+
+                                              // Second alarm: 5 minutes before the scheduled time
                                               final diff = notificationTime.difference(tz.TZDateTime.now(tz.local));
 
                                               if (diff.inMinutes > 5) {
                                                 final secondNotificationTime = notificationTime.subtract(const Duration(minutes: 5));
 
-                                                String secondStringToHash = patientId + secondNotificationTime.toString();
-
-                                                int secondAlarmId = StringTransformer().generateID(secondStringToHash);
+                                                final secondAlarmId = StringTransformer().generateAlarmId(patientId, secondNotificationTime);
 
                                                 await AlarmService().setAlarm(
                                                   id: secondAlarmId,
@@ -227,7 +232,11 @@ void showTimeManager({
                                                   patientId: patientId,
                                                   sound: sound,
                                                 );
+
+                                                relatedAlarmIds.add(secondAlarmId);
                                               }
+
+                                              onAlarmsScheduled(relatedAlarmIds);
 
                                               if (context.mounted) {
                                                 Navigator.of(context).pop();

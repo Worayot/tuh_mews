@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
+import 'package:rxdart/rxdart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tuh_mews/func/filter_patient.dart';
 import 'package:tuh_mews/models/patient_filter_state.dart';
@@ -33,6 +34,8 @@ class _PatientInSystemState extends ConsumerState<PatientInSystem> {
     });
   }
 
+  late Stream<List<Map<String, dynamic>>> _patientsStream;
+
   bool isLoading = true;
   final TextEditingController _searchController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
@@ -46,13 +49,20 @@ class _PatientInSystemState extends ConsumerState<PatientInSystem> {
   void initState() {
     super.initState();
 
-    // _loadData();
+    _patientsStream = getPatientsStream();
     _searchController.addListener(() {
       setState(() {
         _searchQuery = _searchController.text.toLowerCase();
       });
     });
     _loadProfileData();
+  }
+
+  void _refreshPatients() {
+    if (!mounted) return;
+    setState(() {
+      _patientsStream = getPatientsStream();
+    });
   }
 
   @override
@@ -63,6 +73,7 @@ class _PatientInSystemState extends ConsumerState<PatientInSystem> {
     _wardController.dispose();
     _hnController.dispose();
     _bedController.dispose();
+
     super.dispose();
   }
 
@@ -101,34 +112,38 @@ class _PatientInSystemState extends ConsumerState<PatientInSystem> {
   }
 
   Stream<List<Map<String, dynamic>>> getPatientsStream() {
-    FirebaseFirestore firestore = FirebaseFirestore.instance;
-    CollectionReference patientsCollection = firestore.collection('patients');
+    final firestore = FirebaseFirestore.instance;
 
-    return patientsCollection.snapshots().asyncMap((querySnapshot) async {
-      List<Map<String, dynamic>> fetchedPatients = [];
-      List<Future<Map<String, dynamic>>> mewsFutures = [];
+    return firestore.collection('patients').snapshots().switchMap((querySnapshot) {
+      final patientStreams =
+          querySnapshot.docs.map((document) {
+            final patient = document.data();
+            final patientId = document.id;
 
-      for (QueryDocumentSnapshot document in querySnapshot.docs) {
-        var patient = document.data() as Map<String, dynamic>;
-        patient['patient_id'] = document.id;
-        mewsFutures.add(fetchLatestPatientData(patient['patient_id']));
-        fetchedPatients.add(patient);
+            patient['patient_id'] = patientId;
+
+            return fetchLatestPatientData(patientId).map((mewsData) {
+              return {...patient, 'MEWs': mewsData['mews'], 'inspectionTime': mewsData['time']};
+            });
+          }).toList();
+
+      if (patientStreams.isEmpty) {
+        return Stream.value(<Map<String, dynamic>>[]);
       }
 
-      List<Map<String, dynamic>> mewsResults = await Future.wait(mewsFutures);
+      return Rx.combineLatestList<Map<String, dynamic>>(patientStreams).map((patients) {
+        // Create a mutable copy before sorting.
+        final sortedPatients = List<Map<String, dynamic>>.from(patients);
 
-      for (int i = 0; i < fetchedPatients.length; i++) {
-        fetchedPatients[i]['MEWs'] = mewsResults[i]['mews'];
-        fetchedPatients[i]['inspectionTime'] = mewsResults[i]['time'];
-      }
+        sortedPatients.sort((a, b) {
+          final nameA = a['fullname']?.toString().toLowerCase() ?? '';
+          final nameB = b['fullname']?.toString().toLowerCase() ?? '';
 
-      fetchedPatients.sort((a, b) {
-        String fullNameA = a['fullname']?.toString().toLowerCase() ?? '';
-        String fullNameB = b['fullname']?.toString().toLowerCase() ?? '';
-        return fullNameA.compareTo(fullNameB);
+          return nameA.compareTo(nameB);
+        });
+
+        return sortedPatients;
       });
-
-      return fetchedPatients;
     });
   }
 
@@ -239,7 +254,7 @@ class _PatientInSystemState extends ConsumerState<PatientInSystem> {
                 const Gap(8),
                 Expanded(
                   child: StreamBuilder<List<Map<String, dynamic>>>(
-                    stream: getPatientsStream(),
+                    stream: _patientsStream,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return const Center(child: CircularProgressIndicator());
@@ -275,14 +290,7 @@ class _PatientInSystemState extends ConsumerState<PatientInSystem> {
                             createdAt = timestamp.toDate().toLocal().toUtc();
                           }
 
-                          final timeString = data['inspectionTime'] as String?;
-                          TimeOfDay? inspectionTime;
-                          if (timeString != null && timeString.contains(':')) {
-                            final parts = timeString.split(':');
-                            final hour = int.tryParse(parts[0]) ?? 0;
-                            final minute = int.tryParse(parts[1]) ?? 0;
-                            inspectionTime = TimeOfDay(hour: hour, minute: minute);
-                          }
+                          final inspectionTime = data['inspectionTime'] as DateTime?;
 
                           return HomeExpandableCards(
                             data: HomeCardData(
@@ -297,6 +305,7 @@ class _PatientInSystemState extends ConsumerState<PatientInSystem> {
                               createdAt: createdAt,
                               inspectionTime: inspectionTime,
                             ),
+                            onPatientDataChanged: _refreshPatients,
                           );
                         },
                       );

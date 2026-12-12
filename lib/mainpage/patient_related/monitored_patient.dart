@@ -20,6 +20,7 @@ class _PatientPageState extends State<PatientPage> {
 
   Future<void> _loadProfileData() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       myUserId = prefs.getString('nurseID') ?? "N/A";
     });

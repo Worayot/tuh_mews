@@ -16,6 +16,7 @@ class PatientIndData extends StatefulWidget {
   final String ward;
   final String mews;
   final String time;
+  final VoidCallback callback;
 
   const PatientIndData({
     super.key,
@@ -29,6 +30,7 @@ class PatientIndData extends StatefulWidget {
     required this.ward,
     required this.time,
     required this.mews,
+    required this.callback,
   });
 
   @override
@@ -78,13 +80,13 @@ class _PatientIndDataState extends State<PatientIndData> {
           children: [
             infoBox(title: "ward".tr(), content: ward, boxColor: Colors.white, context: context),
             const Gap(16),
-            infoBox(title: "latestInspection".tr(), content: "$time ${"n".tr()}", boxColor: Colors.white, context: context),
+            infoBox(title: "latestMEWs".tr(), content: mews, boxColor: Colors.white, context: context),
           ],
         ),
         const Gap(4),
         Row(
           children: [
-            infoBox(title: "latestMEWsScore".tr(), content: mews, boxColor: Colors.white, context: context),
+            infoBox(title: "latestInspection".tr(), content: time, boxColor: Colors.white, context: context),
             const Gap(16),
             buldEditButton(patientId: patientId, name: name, surname: surname, age: age, gender: gender, hn: hn, bedNum: bedNum, ward: ward),
           ],
@@ -109,7 +111,7 @@ class _PatientIndDataState extends State<PatientIndData> {
         showDialog(
           context: context,
           builder: (BuildContext context) {
-            return EditPatientForm(patientId: patientId, name: name, surname: surname, age: age, gender: gender, hn: hn, bedNum: bedNum, ward: ward);
+            return EditPatientForm(patientId: patientId, name: name, surname: surname, age: age, gender: gender, hn: hn, bedNum: bedNum, ward: ward, callback: widget.callback);
           },
         );
       },

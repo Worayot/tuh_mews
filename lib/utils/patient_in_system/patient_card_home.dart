@@ -21,7 +21,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeExpandableCards extends StatefulWidget {
   final HomeCardData data;
-  const HomeExpandableCards({super.key, required this.data});
+  final VoidCallback onPatientDataChanged;
+  const HomeExpandableCards({super.key, required this.data, required this.onPatientDataChanged});
 
   @override
   State<HomeExpandableCards> createState() => _HomeExpandableCardsState();
@@ -59,11 +60,10 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
           return querySnapshot.docs.map((doc) => (doc.data() as Map<String, dynamic>?)?['patient_id'] as String?).whereType<String>().toList();
         })
         .listen((linkedPatients) {
-          if (mounted) {
-            setState(() {
-              _linkedPatient = linkedPatients;
-            });
-          }
+          if (!mounted) return;
+          setState(() {
+            _linkedPatient = linkedPatients;
+          });
         });
   }
 
@@ -81,7 +81,6 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
   @override
   void initState() {
     super.initState();
-    loadUID();
     _linkedPatient = [];
     _initialize();
   }
@@ -101,12 +100,18 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
     String mews = data.mews ?? '-';
     String patientId = data.patientId ?? '';
 
-    TimeOfDay? inspectionTime = data.inspectionTime;
-    String formattedTime = inspectionTime != null ? '${inspectionTime.hour.toString().padLeft(2, '0')}:${inspectionTime.minute.toString().padLeft(2, '0')}' : '-';
+    DateTime? inspectionTime = data.inspectionTime;
+    String formattedTime =
+        inspectionTime != null
+            ? '${inspectionTime.year}-${inspectionTime.month.toString().padLeft(2, '0')}-${inspectionTime.day.toString().padLeft(2, '0')} ${inspectionTime.hour.toString().padLeft(2, '0')}:${inspectionTime.minute.toString().padLeft(2, '0')}${'n'.tr()}'
+            : '-';
 
     final Patient patient = Patient(age: age, bedNumber: bedNum, fullname: fullname, gender: gender, ward: ward, hospitalNumber: hn, patientId: patientId);
 
-    String nextTimeText = formattedTime == '-' ? "${"latestInspection".tr()} -" : "${"latestInspection".tr()} $formattedTime${"n".tr()}";
+    String nextTimeText =
+        inspectionTime == null
+            ? "${"latestInspection".tr()} -"
+            : "${"latestInspection".tr()} ${inspectionTime.hour.toString().padLeft(2, '0')}:${inspectionTime.minute.toString().padLeft(2, '0')}${"n".tr()}";
 
     return Stack(
       children: [
@@ -154,6 +159,9 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
                                 ward: ward,
                                 mews: mews,
                                 time: formattedTime,
+                                callback: () async {
+                                  widget.onPatientDataChanged();
+                                },
                               ),
                             ],
                           ),
@@ -190,9 +198,11 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
                   children: [
                     InkWell(
                       onTap: () {
-                        setState(() {
-                          isExpanded = !isExpanded;
-                        });
+                        if (mounted) {
+                          setState(() {
+                            isExpanded = !isExpanded;
+                          });
+                        }
                       },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -219,7 +229,6 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
                                   ),
                                 ),
                                 Text(nextTimeText, style: const TextStyle(fontSize: 11), textScaler: const TextScaler.linear(1.0)),
-                                const SizedBox(height: 2),
                               ],
                             ),
                           ),
@@ -294,8 +303,7 @@ class _HomeExpandableCardsState extends State<HomeExpandableCards> {
                                     patientId: patientId,
                                     auditorId: userId,
                                     onPop: () async {
-                                      await Future.delayed(const Duration(milliseconds: 500));
-                                      if (mounted) setState(() {});
+                                      widget.onPatientDataChanged();
                                     },
                                   );
                                 },
